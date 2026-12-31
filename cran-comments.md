@@ -25,11 +25,21 @@ packages may report a NOTE about unavailable suggested packages.
   packages installed, including PDF and HTML manuals and rebuilt vignettes.
   The result was 0 errors, 0 warnings and 0 notes. The local host could not
   fetch the CRAN package index. Remote incoming checks were disabled there.
-* GitHub Actions checked release R on Linux, macOS and Windows, oldrel-1
-  on Linux and R-devel on Linux without the PDF manual. The core jobs allow
-  unavailable suggested packages. All five checks passed.
+* GitHub Actions on Linux, macOS and Windows with release R and on Linux
+  with oldrel-1 passed without the PDF manual. Linux R-devel with
+  --as-cran --no-manual and online incoming checks reported 0 errors,
+  0 warnings and 1 NOTE.
+* Win-builder on Windows Server 2022, R-devel r91164, reported 0 errors,
+  0 warnings and 1 NOTE. Tests, examples, vignettes and both manuals passed.
+  Only help-page line wrapping changed in the package after this check.
+  The final archive was checked locally and its source was checked in CI.
 * Separate integration jobs passed 32 checks, including both upstream
   wavelet packages. The simulated regression suite passed 25 studies and
   checked that a design without measured controls yields no automatic choice.
 
-This is a first submission. A new-submission NOTE is expected.
+## Incoming feasibility NOTE
+
+This is a new submission. The two optional GitHub dependencies reported
+by both R-devel checks are explained above. The additional spelling flags
+from win-builder refer to the cited author's surname Dieterle, the Latin
+citation abbreviation "et al." and the analytical term "mass spectrometry".
