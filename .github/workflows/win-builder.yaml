@@ -1,0 +1,60 @@
+name: Win-builder
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Windows R version
+        type: choice
+        options: [devel, release, oldrelease]
+        default: devel
+        required: true
+      submit:
+        description: Send this package to win-builder and email the maintainer
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: win-builder
+  cancel-in-progress: false
+jobs:
+  windows-service:
+    name: 'R-${{ inputs.target }} / ${{ inputs.submit && ''submit'' || ''dry run'' }}'
+    if: github.repository == 'DavidGO464/easyOmicsCorrect' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - name: Install build tools
+        shell: Rscript {0}
+        run: install.packages(c("devtools", "knitr", "rmarkdown", "xml2", "httr2"))
+      - name: Verify the build or submit once
+        shell: Rscript {0}
+        env:
+          TARGET: ${{ inputs.target }}
+          SUBMIT: ${{ inputs.submit }}
+        run: |
+          send <- switch(Sys.getenv("TARGET"),
+              devel = devtools::check_win_devel,
+              release = devtools::check_win_release,
+              oldrelease = devtools::check_win_oldrelease)
+          stopifnot(is.function(send), "webform" %in% names(formals(send)))
+          if (Sys.getenv("SUBMIT") == "true") {
+              if (Sys.getenv("GITHUB_RUN_ATTEMPT") != "1")
+                  stop("Start a new dispatch to avoid an accidental duplicate upload.")
+              send(pkg = ".", manual = FALSE, quiet = TRUE, webform = TRUE)
+              note <- "Upload request completed. Check the maintainer inbox for the actual Windows result."
+          } else {
+              archive <- pkgbuild::build(".", dest_path = tempdir(), manual = FALSE)
+              stopifnot(file.exists(archive), file.size(archive) > 0)
+              note <- "Local build succeeded. No package was sent to win-builder."
+          }
+          cat(note, "\n", file = Sys.getenv("GITHUB_STEP_SUMMARY"), append = TRUE)

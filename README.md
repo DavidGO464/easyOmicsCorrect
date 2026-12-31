@@ -279,3 +279,16 @@ To document a manual choice, supply a fitted `id` and a nonempty `reason` to `ex
 Read the guides on [two-table input](vignettes/two-tables.Rmd) and [QC and missingness](vignettes/qc-and-missingness.Rmd). To regenerate the figures, run `Rscript tools/readme-figures.R` from the source root after installation. The KORA panel requires `TIGERr`.
 
 **Author and maintainer** · David Guardamino Ojeda · GPL-3 · Cite the software with `citation("easyOmicsCorrect")` and credit the original methods you use.
+
+## Automated checks
+
+Open [Actions](https://github.com/DavidGO464/easyOmicsCorrect/actions), choose a workflow and select **Run workflow** on `main`. The badge above covers the core package. Each additional workflow reports a separate result.
+
+| Workflow | When it runs | What to inspect |
+|---|---|---|
+| [R-CMD-check](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/R-CMD-check.yaml) | Push or pull request to main, or manually | R release on Linux, macOS and Windows, plus development and previous R releases on Linux. Optional dependencies may be absent. |
+| [Integration-tests](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/integration.yaml) | Mondays at 07:27 UTC, after changes to the integration checks, or manually | Open the job summaries for individual methods. An unavailable fit fails the test. The Shiny test exercises the server and the S4 test uses a minimal assay fixture. |
+| [Scientific-validation](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/scientific.yaml) | Changes to R code, package metadata or the validation checks on main, or manually before release | Download the CSV artifact for 25 synthetic studies. Compare reserved QC dispersion and errors in log2 intensities and group effects with the raw baseline. These tests detect regressions on fixed simulations. They do not establish performance on other cohorts. |
+| [Win-builder](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/win-builder.yaml) | Manual only, on main | Choose a Windows R version. Leave **Send this package** unchecked for a build rehearsal. Check it to submit once. The service emails the maintainer in DESCRIPTION. A successful upload alone does not establish that the remote check passed. |
+
+Run the integration and scientific checks before a release. Review the individual methods, sample sizes and thresholds in the [test scripts](.github/scripts). A lower QC error alone cannot demonstrate preservation of biology.

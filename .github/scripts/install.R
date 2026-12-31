@@ -1,0 +1,33 @@
+# Each matrix entry requests only the dependencies used in that job.
+options(timeout = 600, Ncpus = 2L)
+ids <- commandArgs(trailingOnly = TRUE)
+cran <- list(
+    qcrfsc = "randomForest", serrf = "randomForest",
+    tiger = c("pbapply", "ppcor", "randomForest"),
+    waveica = c("waveslim", "JADE", "corpcor", "pROC", "plsdepot",
+                "fdrtool", "scatterplot3d", "ggfortify", "RColorBrewer", "ggplot2"),
+    waveica2 = c("JADE", "corpcor", "waveslim", "ica", "mgcv"),
+    EM = "norm", PMM = "mice", missForest = "missForest",
+    QRILC = c("norm", "tmvtnorm"), excel = c("readxl", "writexl"),
+    shiny = c("shiny", "testthat"), r2_diff = "lme4")
+bioc <- list(limma = "limma", loess_limma = "limma", combat = "sva",
+             loess_combat = "sva", eigenms = "ProteoMM",
+             QRILC = c("impute", "pcaMethods"), bridge = c("S4Vectors", "SummarizedExperiment"))
+pinned <- c(tiger = "cran/TIGERr@6b3c561e83148f1857056b795dd7b95861034737",
+            waveica = "dengkuistat/WaveICA@55ccd67a8b54c8d1dc5bec9138ee7b2d397c8c49",
+            waveica2 = "dengkuistat/WaveICA_2.0@56fff2e6b0410b5957c6ea83bc658241df222f41",
+            QRILC = "cran/imputeLCMD@23debc0c095e85072f9d352ec7c531e17a5c70b2")
+get_deps <- function(x) unique(unlist(x[intersect(ids, names(x))], use.names = FALSE))
+b <- get_deps(bioc)
+refs <- get_deps(pinned)
+p <- c(get_deps(cran), if (length(b)) "BiocManager", if (length(refs)) "remotes")
+if (length(p)) install.packages(p)
+if (length(b)) BiocManager::install(b, ask = FALSE, update = FALSE)
+for (ref in refs) remotes::install_github(ref, dependencies = FALSE, upgrade = "never",
+                                        build = FALSE, build_vignettes = FALSE)
+install.packages(".", repos = NULL, type = "source")
+required <- c("easyOmicsCorrect", p, b)
+for (pkg in unique(required)) {
+    if (!nzchar(system.file(package = pkg))) stop("Installation missing: ", pkg)
+    cat(pkg, as.character(packageVersion(pkg)), "\n")
+}

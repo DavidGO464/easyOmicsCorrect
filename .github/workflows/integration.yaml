@@ -1,0 +1,54 @@
+name: Integration-tests
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 7 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/integration.yaml'
+      - '.github/scripts/integration.R'
+      - '.github/scripts/install.R'
+      - '.github/scripts/shiny.R'
+permissions:
+  contents: read
+jobs:
+  test:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {label: 'Input, PCA and replay', os: ubuntu-latest, tests: tables}
+          - {label: 'Drift and alignment', os: ubuntu-latest, tests: 'raw linear loess align linear_align loess_align'}
+          - {label: 'Normalization and controls', os: ubuntu-latest, tests: 'pqn median tic nomis ruv_random'}
+          - {label: 'QC-RFSC and SERRF', os: ubuntu-latest, tests: 'qcrfsc serrf'}
+          - {label: 'TIGER', os: ubuntu-latest, tests: tiger}
+          - {label: 'ComBat', os: windows-latest, tests: 'combat loess_combat'}
+          - {label: 'limma', os: windows-latest, tests: 'limma loess_limma'}
+          - {label: 'EigenMS', os: windows-latest, tests: eigenms}
+          - {label: 'WaveICA', os: ubuntu-latest, tests: waveica}
+          - {label: 'WaveICA 2.0', os: ubuntu-latest, tests: waveica2}
+          - {label: 'KNN, EM and PMM', os: ubuntu-latest, tests: 'knn_cr knn_tn EM PMM'}
+          - {label: 'missForest', os: ubuntu-latest, tests: missForest}
+          - {label: 'QRILC', os: windows-latest, tests: QRILC}
+          - {label: 'Excel', os: ubuntu-latest, tests: excel}
+          - {label: 'S4 assay round-trip', os: windows-latest, tests: bridge}
+          - {label: 'Shiny server', os: ubuntu-latest, tests: shiny}
+          - {label: 'Mixed model diagnostic', os: ubuntu-latest, tests: r2_diff}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - name: Install dependencies and local package
+        env:
+          GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+        run: Rscript .github/scripts/install.R ${{ matrix.tests }}
+      - name: Exercise installed methods
+        run: Rscript .github/scripts/integration.R ${{ matrix.tests }}
