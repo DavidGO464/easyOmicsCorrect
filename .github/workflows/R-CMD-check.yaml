@@ -34,9 +34,18 @@ jobs:
         with:
           r-version: ${{ matrix.r }}
           use-public-rspm: true
+      - name: Install development headers for fs and curl
+        if: runner.os == 'Linux' && matrix.r == 'devel'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libuv1-dev libcurl4-openssl-dev pkg-config
       - name: Install core check and vignette dependencies
         shell: Rscript {0}
-        run: install.packages(c("knitr", "rmarkdown", "rcmdcheck"))
+        run: |
+          deps <- c("knitr", "rmarkdown", "rcmdcheck")
+          install.packages(deps, Ncpus = 2L)
+          missing <- deps[!vapply(deps, requireNamespace, logical(1), quietly = TRUE)]
+          if (length(missing)) stop("Missing check dependencies: ", paste(missing, collapse = ", "))
       - uses: r-lib/actions/check-r-package@v2
         with:
           args: 'c("--no-manual")'

@@ -1,5 +1,9 @@
 name: Win-builder
 on:
+  # Workflow edits only rehearse the build. Submission requires a new manual run.
+  push:
+    branches: [main]
+    paths: ['.github/workflows/win-builder.yaml']
   workflow_dispatch:
     inputs:
       target:
@@ -20,9 +24,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   windows-service:
-    name: 'R-${{ inputs.target }} / ${{ inputs.submit && ''submit'' || ''dry run'' }}'
+    name: "R-${{ inputs.target || 'devel' }} / ${{ inputs.submit && 'submit' || 'dry run' }}"
     if: github.repository == 'DavidGO464/easyOmicsCorrect' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
@@ -39,15 +43,15 @@ jobs:
       - name: Verify the build or submit once
         shell: Rscript {0}
         env:
-          TARGET: ${{ inputs.target }}
-          SUBMIT: ${{ inputs.submit }}
+          TARGET: ${{ inputs.target || 'devel' }}
+          SUBMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.submit == true }}
         run: |
           send <- switch(Sys.getenv("TARGET"),
               devel = devtools::check_win_devel,
               release = devtools::check_win_release,
               oldrelease = devtools::check_win_oldrelease)
           stopifnot(is.function(send), "webform" %in% names(formals(send)))
-          if (Sys.getenv("SUBMIT") == "true") {
+          if (Sys.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch" && Sys.getenv("SUBMIT") == "true") {
               if (Sys.getenv("GITHUB_RUN_ATTEMPT") != "1")
                   stop("Start a new dispatch to avoid an accidental duplicate upload.")
               send(pkg = ".", manual = FALSE, quiet = TRUE, webform = TRUE)
