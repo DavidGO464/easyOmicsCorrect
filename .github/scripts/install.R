@@ -25,7 +25,8 @@ if (any(ids %in% c("easyLipidomics", "lipidr"))) {
     cran[[provider]] <- c(cran$QRILC, "jsonlite", "data.table", "rlang", "dplyr",
                           "tidyr", "forcats", "ggplot2", "magrittr")
     bioc[[provider]] <- c(bioc$QRILC, bioc$bridge, "limma", "fgsea", "ropls")
-    ids <- c(provider, "QRILC")
+    # Both providers require imputeLCMD before their own installation.
+    ids <- c("QRILC", provider)
     if (provider == "easyLipidomics") {
         pinned[provider] <- "DavidGO464/easyLipidomics@4732ecabbd77313b9720ee7cbaa926a43e4c473e"
     }
@@ -39,7 +40,8 @@ for (ref in refs) remotes::install_github(ref, dependencies = FALSE, upgrade = "
                                         build = FALSE, build_vignettes = FALSE)
 if ("lipidr" %in% ids) BiocManager::install("lipidr", ask = FALSE, update = FALSE)
 install.packages(".", repos = NULL, type = "source")
-required <- c("easyOmicsCorrect", p, b)
+required <- c("easyOmicsCorrect", p, b, intersect(ids, c("lipidr", "easyLipidomics")),
+              if ("QRILC" %in% ids) "imputeLCMD")
 for (pkg in unique(required)) {
     if (!nzchar(system.file(package = pkg))) stop("Installation missing: ", pkg)
     cat(pkg, as.character(packageVersion(pkg)), "\n")
