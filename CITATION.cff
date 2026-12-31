@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite easyOmicsCorrect and the original methods used in your analysis."
+type: software
+title: "easyOmicsCorrect: Compare Quality Control Based Corrections for Mass Spectrometry"
+version: "0.3.1"
+authors:
+  - family-names: "Guardamino Ojeda"
+    given-names: "David"
+repository-code: "https://github.com/DavidGO464/easyOmicsCorrect"
+license: GPL-3.0-only

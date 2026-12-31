@@ -1,0 +1,12 @@
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+.Renviron
+.DS_Store
+*.Rcheck/
+*.tar.gz
+*.Rproj
+.Rapp.history
+.Rtmp*/
+inst/doc/

@@ -1,2 +1,281 @@
-# easyOmicsCorrect
-An R package for comparing drift correction, batch alignment and normalization pipelines in metabolomics and lipidomics using injection metadata and held-out quality controls.
+# easyOmicsCorrect <img src="man/figures/logo.png" align="right" height="150" alt="easyOmicsCorrect logo">
+
+**Which correction does your experiment actually support?**
+
+Start with a mass spectrometry abundance matrix and an injection table from a metabolomics or lipidomics study. Compare ways to remove instrument drift, align batches and normalize samples. See what improved on quality controls (QCs) held out from fitting, which features could be corrected and when the evidence favors keeping the original data.
+
+[![R-CMD-check](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/R-CMD-check.yaml)
+
+**R 4.1+** · **Version 0.3.1** · **GPL-3** · **Local R and Shiny workflows**
+
+[Workflow](#reference-pipeline) · [Quick start](#quick-start) · [Two files](#bring-your-own-data) · [Methods](#methods-and-implementations) · [Missing values](#missing-values) · [Export](#prepare-and-export)
+
+## Reference pipeline
+
+![Reference pipeline with seven stages from input audit to analysis copies](man/figures/pipeline.png)
+
+For a study with repeated pooled QCs, start by comparing **uncorrected data, drift correction alone, alignment alone and drift followed by alignment**. Add sample normalization only if differences in dilution or loading are plausible. Each candidate starts from the same input matrix.
+
+- **Drift** asks whether repeated injections of the same material change with acquisition order within a run.
+- **Alignment** asks whether the same reference material has a different baseline in another batch.
+- **Normalization** asks whether many signals in one injection share a multiplicative shift. A true biological shift can look similar.
+
+The sequence describes the operations within a candidate. The software compares candidates before recommending one. A log2 transformation changes scale. It does not correct drift, batch effects or dilution by itself.
+
+## Choose a path from your metadata
+
+| What was recorded | Where to start |
+|---|---|
+| Shared pooled QCs, multiple batches and order | Compare the reference pipelines above. Check that QCs span each run. |
+| Shared pooled QCs and batches, no order | Compare `raw` and `align`. Column position is unreliable as a proxy for acquisition order. |
+| Different QC pools across batches | Inspect drift within each run. Pool composition could explain differences between batches. |
+| One confirmed run with ordered QCs | Use `single_run = TRUE` when the batch column is absent. Review drift fits manually. A single run cannot estimate between-batch uncertainty. |
+| Known batches, no pooled QCs | Check overlap of biological groups. Consider batch in the analysis model or explore ComBat and limma when estimable. |
+| Global order, no QC or batch labels | Explore WaveICA 2.0 if its input checks pass. Evaluate it independently. |
+| Neither QCs, batch nor order | Keep the original data as reference. Assess missingness and consider a justified dilution normalization. |
+
+**If all cases were measured in one batch and all controls in another**, the group contrast and batch effect cannot be separated from these samples alone. Record the group labels so the design check can flag this problem. Automatic QC selection also needs comparable pools, multiple batches and sufficient common feature coverage.
+
+### Three sequences to try
+
+| Design and goal | Example sequence |
+|---|---|
+| Shared QCs, drift and offsets, PCA | Audit → split QCs → LOESS within batch → QC alignment → compare against simpler candidates → review reserves → prepare a complete log2 copy → center → PCA |
+| Same design with suspected dilution | Audit → split QCs → LOESS → alignment → compare with and without PQN → check for a plausible global change → review reserves → export |
+| Known batches without QCs, differential abundance | Audit group overlap → keep the baseline or justify normalization → prepare unscaled log2 values → include batch in the statistical model if estimable |
+
+Use these as starting hypotheses. If a method requires complete input, insert temporary biological imputation **immediately before that method**. Restore missing positions in the master matrix. For PCA, decide separately whether to impute or drop incomplete features in the final copy. For limma, retain usable missing values where the model can estimate the contrast.
+
+## Quick start
+
+Install the development version from GitHub. The core comparison uses packages shipped with R.
+
+```r
+install.packages("remotes")  # once
+remotes::install_github("DavidGO464/easyOmicsCorrect", dependencies = NA)
+```
+
+Alternatively, run this from the root of the downloaded source directory.
+
+```r
+install.packages(".", repos = NULL, type = "source")
+```
+
+Run a complete comparison on a simulated metabolomics study.
+
+```r
+library(easyOmicsCorrect)
+
+s <- example_study(seed = 707, scenario = "combined", features = 50)
+d <- assess_design(s$x, s$metadata, scale = "linear",
+                   history = "Uncorrected simulation")
+r <- run_suite(d, methods = c("raw", "align", "linear", "loess", "loess_align"),
+               seed = 31)
+
+table(r$plan$role)
+r$scores[, c("id", "qc_coverage", "qc_error", "se", "shortlist")]
+r$status
+r$selected
+```
+
+This example contains 120 biological injections, 33 training QCs, nine check QCs and six reserved controls. The selected pipeline is `loess_align`. Change the scenario to `"clean"`, `"offset"` or `"drift"` to see how the decision changes.
+
+## What changed in the simulation?
+
+![QC trajectories for L0003 before and after drift correction and alignment](man/figures/drift.png)
+
+For feature L0003, a dip early in each batch is still visible after correction. The batch baselines are closer together. Lines connect measured QCs in acquisition order. The score below uses **all 50 shared features**.
+
+### Compare the five pipelines
+
+![Five candidate pipelines ranked by check QC error with standard error bars](man/figures/scores.png)
+
+Mean batch error fell from **0.2169 to 0.0906** log2 units in this simulation. These checks informed selection. Use separately reserved material to estimate how well a chosen method transfers to new measurements.
+
+## A real-data example
+
+![KORA FF4 reserved QC dispersion before and after QC alignment](man/figures/kora.png)
+
+The KORA FF4 example distributed with `TIGERr` includes 103 targeted metabolites on 29 plates. We compared the supplied measurements with QC alignment. On each plate, four common QCs estimated the offset and a fifth guided selection. Three other QC materials were reserved throughout, giving **87 injections held out from selection**.
+
+Alignment reduced dispersion in each reserved material. The average across the three materials went from **0.1050 to 0.0554**. For each material, we calculated the unscaled median absolute deviation (MAD) across plates for each log2 metabolite concentration, then took the median across metabolites. The starting measurements may have undergone prior processing. This example evaluates technical reproducibility only.
+
+Data from Han et al. (2022), [TIGER](https://doi.org/10.1093/bib/bbab535), `TIGERr` 1.0.0, `FF4_qc`. The [figure script](tools/readme-figures.R) uses the lower-level QC-only interface for this experiment.
+
+## Bring your own data
+
+The [abundance CSV](inst/extdata/abundance.csv) and [metadata CSV](inst/extdata/metadata.csv) reproduce the quick start. Use the paths from the installed package below, or replace them with your files. CSV, tab-delimited text and data frames work directly. Excel files require `readxl`.
+
+```r
+library(easyOmicsCorrect)
+files <- system.file("extdata", package = "easyOmicsCorrect", mustWork = TRUE)
+ab <- file.path(files, "abundance.csv")
+md <- file.path(files, "metadata.csv")
+suggest_mapping(md)
+
+study <- import_omics(
+  ab, md, sample_id = "id", scale = "linear",
+  sample_type = "type", study_values = "sample",
+  qc_values = "qc", reserve_values = "reserve",
+  batch = "batch", injection_order = "order", pool = "pool",
+  group = "group", history = "Simulated intensities before correction"
+)
+audit <- assess_dataset(study)
+audit$confounding
+available_methods(study, seed = 31)[, c("method", "eligible", "reason")]
+```
+
+| Field | What to provide |
+|---|---|
+| Abundance table | Unique feature IDs in column one and one column per injection. Use `orientation = "samples_in_rows"` for the opposite layout. |
+| `id`, `type` | One unique ID per injection, even for technical repeats. Map every observed label. Use `exclude_values` for blanks or exclusions. Omit mappings for absent roles. |
+| `batch`, `order` | A run or plate ID and numeric within-batch sequence. Supply `global_order` for a verified sequence spanning batches. |
+| `pool` | Identity of the reference material. Use `common_pool = TRUE` without a pool column only when the same pool was used. |
+| `group`, `subject`, `covariates` | Biological design and repeated-measure identifiers. Specifying a subject ID alone does not fit a repeated-measures model. |
+| Scale and history | Specify `linear`, `log2` or `log10`. Set `zeros = "missing"` only for linear non-detections. Record previous operations in `prior` and describe them in `history`. |
+
+## How the package chooses
+
+1. **Check eligibility.** Inspect `available_methods()` before fitting. Review `r$menu` and `r$notes` after fitting for unmet requirements, failures and warnings.
+2. **Separate the controls.** A deterministic split uses the seed and the available QCs in each batch. Training QCs estimate corrections. Check QCs guide selection. Mark reserves in the input before you start.
+3. **Compare the same features.** The default coverage threshold is 90%. For each candidate, compute absolute log2 deviations of check QCs from the feature's processed training QC median. Take medians across checks, then features within each batch. Average those batch errors with equal weight.
+4. **Prefer a simpler fit when scores are close.** The shortlist includes candidates within one standard error of the minimum, estimated across batches. A fixed preference order breaks ties. With few batches this estimate is uncertain.
+
+| Result | Interpretation |
+|---|---|
+| `r$selected` is a method ID | A supported candidate met the decision rule. Review feature support before use. |
+| `r$selected == "raw"` | The baseline qualified under the simplicity rule. |
+| `is.na(r$selected)` | The package abstained or requires review. Read `r$status` and `r$qc_choice`. |
+
+The default preference order is `raw`, `align`, `linear`, `loess`, `linear_align`, `loess_align`, then `loess_align+pqn` when requested. Check `r$scores$selector` for participation. The broader `shared_error` diagnostic can cover additional QC methods on a different common panel. Batch bootstrap intervals describe changes against raw on that panel.
+
+### Choose candidates yourself
+
+```r
+choices <- c("align", "linear_align", "loess_align", "combat", "limma")
+generate_pipelines(study, methods = choices, seed = 31)
+custom <- run_suite(study, methods = choices, seed = 31)
+custom$menu[, c("id", "state", "reason")]
+```
+
+The raw baseline is always included. With a batch term in the downstream model, consider a drift-only fit alongside the aligned one. Use `tune_loess()` or `tune = TRUE` for internal span tuning with sufficient training QCs. Use `rank_suite()` for secondary diagnostics such as within-group CV, PCA distance or the variance-based `r2_diff`. These diagnostics do not change the QC decision. Avoid choosing a pipeline according to how many downstream associations reach significance.
+
+## Methods and implementations
+
+### QC-based corrections
+
+| Pipeline ID | What happens | What it needs |
+|---|---|---|
+| `raw` | Keeps the input as the baseline | Verified IDs and scale |
+| `linear`, `loess` | Fits a line or robust local regression with `stats::loess` to log2 QC values within each batch | Order and an identified pool per batch. At least 3 observed training QCs for linear fits or 8 for LOESS |
+| `align` | Shifts each feature's batch median toward the median of training QC batch medians on the log2 scale | Shared pool and at least 3 training QCs per batch |
+| `linear_align`, `loess_align` | Corrects within-run drift first, then aligns the corrected batch medians | Both sets of requirements |
+| `qcrfsc`, `serrf` | Independent QC-RFSC-style and SERRF-style models using `randomForest`. The first uses order within each batch. The second also uses batch and other features | Shared pool, order, at least 6 training QCs per batch and complete QC predictors |
+| `tiger` | Calls `TIGERr::select_variable` and `TIGERr::run_TIGER` | Shared pool, at least 6 training QCs per batch, at least 7 eligible features and `pbapply` |
+
+The listed thresholds are implementation defaults. For native drift fits, observed training QCs must bracket the run and gaps cannot exceed 40% of its span. **The three forest methods are available for technical comparison but do not enter the automatic shortlist.** Set aside independent evaluation material before comparing extra methods. The forest step excludes reserves and leaves those columns unchanged.
+
+### Exploratory corrections on biological samples
+
+| Pipeline ID | Implementation | Key requirement |
+|---|---|---|
+| `combat`, `limma` | `sva::ComBat` or `limma::removeBatchEffect` | Replicated batches and an estimable design |
+| `loess_combat`, `loess_limma` | QC-based LOESS followed by the indicated adjustment | Valid QC drift fit and estimable batch model |
+| `waveica`, `waveica2` | `WaveICA::WaveICA` or `WaveICA2.0::WaveICA_2.0` | Unique global order and at least 12 samples. The first also needs replicated batches. The second checks for `JADE` and `corpcor` |
+| `eigenms` | `ProteoMM::eig_norm1` and, when needed, `eig_norm2` | Replicated biological groups and sufficient features |
+| `ruv_random` | Internal RUV-style factor estimation with ridge regression | Independent negative-control analytes sufficient for the component count |
+| `nomis` | Internal NOMIS-style regression on multiple log-scale standards | At least two complete, linearly independent internal standards |
+
+These branches do not provide comparable check-QC scores. Include them explicitly for a sensitivity analysis. Install optional packages only for the methods you need. The wavelet implementations are available from [WaveICA](https://github.com/dengkuistat/WaveICA) and [WaveICA 2.0](https://github.com/dengkuistat/WaveICA_2.0).
+
+## Normalization is a separate choice
+
+| Option | How the sample factor is estimated |
+|---|---|
+| `pqn` | Probabilistic quotient normalization. Take the median of feature ratios to a feature-wise median reference. |
+| `median` | Compare each injection's median intensity with a reference median. |
+| `tic` | Compare summed intensities over the same complete measured panel. This total depends on the features supplied. |
+
+These operations use linear intensities and exclude flagged internal standards. Technical pipelines use training QCs as the reference when available. The biological-only route uses biological samples.
+
+```r
+dil <- example_study(707, scenario = "dilution", features = 50)
+dd <- assess_design(dil$x, dil$metadata, "linear",
+                    "Simulated sample dilution", dilution = TRUE)
+n <- run_suite(dd, methods = c("raw", "loess_align"),
+               normalizations = c("pqn", "median", "tic"),
+               selection = "qc_adaptive", global_shift = "unknown")
+n$qc_choice
+n$selected
+n$status
+```
+
+The experimental `qc_adaptive` mode lets requested normalization variants participate in selection. If a normalized candidate leads and a global biological shift remains plausible or unknown, the package requests review. Set `global_shift = "unlikely"` only with supporting study evidence.
+
+### Read the decision
+
+In this dilution simulation, the QC error is **0.2677** for raw input, **0.2470** after LOESS and alignment, and **0.1139** after adding PQN. The combination wins on the checks. The output separates two decisions.
+
+- `n$qc_choice` is `"loess_align+pqn"`. This is the technical preference.
+- `n$selected` is `NA`. A real shift affecting most metabolites could be attenuated by the same operation. Review sample preparation, standards and the study design before accepting it.
+
+## Missing values
+
+**Never impute a QC or a reserved control.** Missing anchors at the ends of a run can leave a feature unsupported even at high overall detection. If controls were imputed upstream, return to the observed measurements.
+
+| When | How to handle missing values |
+|---|---|
+| Before fitting | Audit by sample, group and batch with `assess_missingness()`. The default 20% biological threshold is configurable. Only `filter_features()` explicitly applies the screen to the design. |
+| During a native QC fit | Use measured anchors. Check the per-feature `supported` and `reason` fields before using a corrected row. |
+| Just before a method requiring complete input | Use `imputation = "complete"` to restrict the fit to complete eligible features, or choose temporary biological imputation. The package restores original missing positions afterward and records `temporary_mask`. |
+| After selection | If the downstream analysis needs complete input, impute eligible biological measurements in a separate analysis copy or explicitly drop unusable features. |
+
+```r
+audit_na <- assess_missingness(study, max_missing = 0.20, rule = "each_group")
+head(audit_na$features[, c("feature", "missing", "qc_missing",
+                           "screen", "can_impute", "reason")])
+stress <- benchmark_imputation(study, methods = c("knn_cr", "knn_tn"),
+                               rates = 0.10, repeats = 2, seed = 71)
+stress[, c("mechanism", "method", "rmse", "bias", "failure")]
+```
+
+Choose `overall`, `each_group` or `any_group` for screening. A feature detected in only one group may be worth studying as presence or absence. A permissive screen alone cannot authorize imputation in a poorly observed group.
+
+The two built-in neighbor methods use correlation weighting, with a truncated-normal adjustment in `knn_tn`. Optional choices include `missForest` (version 1.6.1 or later), `QRILC` via `imputeLCMD`, `EM` via `norm` and `PMM` via `mice`. Use `impute_biological()` for a standalone copy. The benchmark hides known values under random, predictor-dependent and low-intensity masks. It cannot establish why actual values went missing.
+
+## Prepare and export
+
+```r
+if (!is.na(r$selected)) {
+  pca <- prepare_analysis(r, target = "PCA", incomplete = "drop")
+  model <- prepare_analysis(r, target = "limma")
+  dim(pca$x)    # 120 samples by 50 features
+  dim(model$x)  # 50 features by 120 samples
+
+  out <- tempfile("eoc-")
+  export_suite(r, out)
+  list.files(out)
+  # Copy this temporary directory to private storage before closing R.
+}
+```
+
+**Keep the master matrix and analysis copies separate.** The master retains unsupported rows unchanged. Prepared matrices exclude unsupported rows. PCA and PLS-DA presets default to centered log2 data. The limma preset provides unscaled log2 data. For inference, prespecify the biological design and account for batch where estimable. Avoid adjusting twice. For prediction, learn preprocessing within each training fold.
+
+| Output | What to inspect |
+|---|---|
+| `biological.csv`, `features.csv` | Biological matrix on the working scale, feature support and reasons. Imported log10 values use log2 internally. |
+| `samples.csv`, `temporary-mask.csv` | Roles, normalization factors and temporary biological fills |
+| `menu.csv`, `scores.csv`, `by-batch.csv` | Candidate status, coverage, uncertainty and batch-level scores |
+| `inputs.rds`, `fit.rds`, `record.txt`, `checksums.csv`, `replay.R` | Inputs, fitted result, session details, file integrity and replay instructions |
+
+To document a manual choice, supply a fitted `id` and a nonempty `reason` to `export_suite()`. Keep exported files private. Replay with `source(file.path(out, "replay.R"), chdir = TRUE)`. External TIGER workers can introduce variability, so retain the saved fit.
+
+## Other ways to work
+
+- **Local app.** Install `shiny`, then call `easyOmicsCorrect::launch_app()` in an interactive session. The Spanish interface includes a demo, column mapping, method selection, comparison and export.
+- **Existing R objects.** Import a pmartR object with `from_pmart()`. Use `from_lipidomics()` and `to_lipidomics()` with a verified, summarized easyLipidomics assay. With class annotations, `lipid_diagnostics()` summarizes class shifts, standards, correlations and structural trends where available. Enrichment is independent of preprocessing.
+- **Detailed control.** Use `plan_pipelines()`, `compare_pipelines()`, `select_pipeline()` and `export_pipeline()` for the lower-level workflow. Use `correct_pipeline()` for a specified fit and `export_waveica()` for an exploratory wavelet result.
+
+Read the guides on [two-table input](vignettes/two-tables.Rmd) and [QC and missingness](vignettes/qc-and-missingness.Rmd). To regenerate the figures, run `Rscript tools/readme-figures.R` from the source root after installation. The KORA panel requires `TIGERr`.
+
+**Author and maintainer** · David Guardamino Ojeda · GPL-3 · Cite the software with `citation("easyOmicsCorrect")` and credit the original methods you use.

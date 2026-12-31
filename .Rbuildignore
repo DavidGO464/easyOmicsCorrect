@@ -1,0 +1,7 @@
+^README[.]md$
+^man/figures$
+^tools/readme-figures[.]R$
+^\.github$
+^CITATION\.cff$
+^CONTRIBUTING\.md$
+^LICENSE\.md$

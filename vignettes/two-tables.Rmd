@@ -1,0 +1,78 @@
+---
+title: "Choose a correction from abundance and metadata tables"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Choose a correction from abundance and metadata tables}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+Start with one column per injection and one row per feature. Keep sample identifiers unique even for repeated injections. Supply a metadata row for every injection, including blanks to be excluded. Keep an unmodified copy of the instrument export.
+
+## Read and map two files
+
+The example creates two small CSV files. Replace their paths and labels with those from the study. The first column of the abundance file holds feature IDs. For samples in rows, set `orientation = "samples_in_rows"`.
+
+```{r}
+library(easyOmicsCorrect)
+s <- example_study(707, features = 20)
+a <- tempfile(fileext = ".csv")
+m <- tempfile(fileext = ".csv")
+write.csv(data.frame(feature = rownames(s$x), s$x, check.names = FALSE),
+          a, row.names = FALSE)
+write.csv(s$metadata, m, row.names = FALSE)
+suggest_mapping(m)
+d <- import_omics(a, m, sample_id = "id", scale = "linear",
+                  sample_type = "type", study_values = "sample",
+                  qc_values = "qc", reserve_values = "reserve",
+                  batch = "batch", injection_order = "order",
+                  pool = "pool", group = "group",
+                  history = "Simulated uncorrected intensities")
+unlink(c(a, m))
+```
+
+Declare the input scale explicitly. For positive linear abundances, set `zeros = "missing"` only if the acquisition procedure uses zero for non-detection. A zero on log2 scale can represent intensity one. Record prior operations with `prior`. The history field is descriptive.
+
+## Match methods to the experiment
+
+| Verified information | Decision |
+| --- | --- |
+| Shared pooled QC, batch and order | Compare drift correction and alignment if the training controls cover each run. |
+| Different pools across batches | Inspect within-batch drift. Each local pool can have a different chemical composition. |
+| Shared pool and batch without order | Evaluate alignment only. |
+| Batches without QC | Consider a batch term in the analysis model. Review overlap between groups first. |
+| Neither batches nor QC | Retain the reference. Evaluate dilution normalization only with a study-specific justification. |
+
+The package cannot reconstruct missing acquisition order. A global sequence must be unique across runs for WaveICA 2.0. Treat an aliased group and batch design as an identifiability problem.
+
+```{r}
+a <- available_methods(d, seed = 31)
+a[a$method %in% c("raw","linear","align","loess","loess_align"),
+  c("method","eligible","reason")]
+r <- run_suite(d, methods = c("raw","align","loess","loess_align"),
+               seed = 31, bootstrap = 0)
+r$status
+r$scores[,c("id","qc_coverage","qc_error","se","shortlist")]
+r$selected
+table(r$plan$role)
+```
+
+Each batch contributes a median absolute log2 error on held-out checks relative to the processed training QC median. The selector averages these errors and uses a predefined simplicity order within one standard error of the minimum. Checks guide model choice. Keep separate reserve injections for evaluation. Differences on checks can overstate performance on new data.
+
+A selected `raw` means the baseline was retained. An `NA` selection means the method abstained. Inspect `r$menu`, the support masks and any failure messages before adopting a manual alternative. Unsupported rows retain their original values in the full matrix.
+
+## Prepare the analysis
+
+```{r}
+if (!is.na(r$selected)) {
+    p <- prepare_analysis(r, target = "PCA", incomplete = "drop")
+    print(dim(p$x))
+    print(length(p$dropped))
+    stopifnot(nrow(p$x) == sum(d$m$type == "sample"))
+}
+```
+
+PCA returns samples by features. The limma preset returns unscaled features by samples on log2 scale. For inference, prespecify the design, account for subjects and include batch when estimable. Avoid adjusting twice for the same effect. For prediction, learn preprocessing inside training folds.
+
+For an export use `export_suite(r, tempfile())`. Exported metadata, inputs and fitted objects may contain sensitive study information. Keep the directory private. Record the reason for a manual choice using the `id` and `reason` arguments.
+

@@ -1,0 +1,70 @@
+---
+title: "Missing values, QC and normalization sensitivity"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Missing values, QC and normalization sensitivity}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+## Protect observed controls
+
+Begin with measured QC values. A missing control is never an anchor. Missing anchors at run boundaries can leave a feature unsupported even when its overall detection rate is high. Use the original QC matrix if a prior imputation step affected the controls.
+
+```{r}
+library(easyOmicsCorrect)
+s <- example_study(2026, features = 20)
+m <- s$metadata
+x <- s$x
+b <- which(m$type == "sample")
+q <- which(m$type == "qc")
+x[1,q[1]] <- NA_real_
+x[2,b[1:5]] <- NA_real_
+x[3,which(m$group == "A")] <- NA_real_
+d <- assess_design(x, m, "linear", "Simulated missing intensities",
+                   dilution = TRUE)
+a <- assess_missingness(d, rule = "any_group")
+a$features[1:3,c("feature","missing","qc_missing","screen","can_impute")]
+r <- run_suite(d, methods = c("raw","loess","align"), bootstrap = 0)
+r$fits$loess$reason[1]
+stopifnot(is.na(r$fits$loess$x[1,q[1]]))
+```
+
+The default 20% threshold is a configurable screening rule. Inspect detection by batch and group. A permissive screen can preserve a feature for a presence/absence analysis even when continuous imputation would be misleading. The missingness screen does not silently delete rows from native QC fits.
+
+```{r}
+vapply(c(0.1, 0.2, 0.3), function(cut) {
+    u <- assess_missingness(d, max_missing = cut, rule = "each_group")
+    sum(u$features$screen)
+}, numeric(1))
+```
+
+For a method that needs complete biological input, choose a supported imputation strategy explicitly. The master matrix retains the original missing positions. Inspect `temporary_mask` in each fit. Use `benchmark_imputation()` to stress-test the choice under multiple artificial missingness mechanisms. Such masks cannot identify the true reason a signal was absent.
+
+## Keep normalization decisions explicit
+
+Global normalization can attenuate a real shift affecting most features. In this example the dilution assumption is specified when constructing the design. A global change remains possible, so automatic selection of a normalized pipeline requires review.
+
+```{r}
+z <- run_suite(d, methods = c("raw","align"),
+               normalizations = c("pqn","median"),
+               selection = "qc_adaptive", global_shift = "unknown",
+               bootstrap = 0)
+z$qc_choice
+z$selected
+z$status
+```
+
+PQN uses a feature-wise median reference on the linear scale, then a median of ratios per injection. With technical controls it uses training QC values. TIC uses the total of the measured panel and needs a common complete panel. Check the relevance of standards and negative controls. Log transformation changes scale and is independent of the choice of normalization.
+
+## When QC evidence is absent
+
+```{r}
+d0 <- assess_design(s$x[,b], m[b,], "linear", "No pooled QC")
+z0 <- run_suite(d0, methods = c("raw","align"), bootstrap = 0)
+stopifnot(is.na(z0$selected))
+z0$menu[,c("id","state","reason")]
+```
+
+Assess technical suitability independently of differential abundance or enrichment. Choosing a pipeline because a downstream result passes a significance threshold can bias inference.
+

@@ -1,0 +1,22 @@
+Package: easyOmicsCorrect
+Type: Package
+Title: Compare Quality Control Based Corrections for Mass Spectrometry
+Version: 0.3.1
+Authors@R: person("David", "Guardamino Ojeda", role=c("aut", "cre"),
+    email="david.guardamino@gmail.com")
+Description: Construct, compare and document quality control based workflows
+    for drift, batch alignment and sample normalization. Includes deterministic
+    splitting, shared support, uncertainty and an explicit abstention option.
+    Optional wavelet methods use the R packages available from
+    <https://github.com/dengkuistat/WaveICA> and
+    <https://github.com/dengkuistat/WaveICA_2.0>.
+License: GPL-3
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: methods, graphics, grDevices, stats, utils, tools
+Suggests: SummarizedExperiment, S4Vectors, missForest (>= 1.6.1), imputeLCMD, WaveICA2.0, JADE, corpcor,
+    randomForest, TIGERr, WaveICA, ProteoMM, limma, sva, norm, mice,
+    readxl, lme4, shiny, pbapply, knitr, rmarkdown
+VignetteBuilder: knitr
+URL: https://github.com/DavidGO464/easyOmicsCorrect
+BugReports: https://github.com/DavidGO464/easyOmicsCorrect/issues
