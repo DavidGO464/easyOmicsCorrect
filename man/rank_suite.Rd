@@ -5,7 +5,8 @@
 mixed model diagnostic on common features. These descriptive rankings leave
 the QC choice unchanged.}
 \usage{
-rank_suite(result, metric = c("cv", "distance_pca", "r2_diff"), ids = names(result$fits))
+rank_suite(result, metric = c("cv", "distance_pca", "r2_diff"),
+    ids = names(result$fits))
 }
 \arguments{
 \item{result}{An \code{eoc_suite} returned by \code{\link{run_suite}}.}

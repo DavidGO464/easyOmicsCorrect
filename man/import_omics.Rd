@@ -5,14 +5,19 @@
 and any shared reference material. Order is never inferred from column
 position.}
 \usage{
-import_omics(abundance, metadata, sample_id, scale, orientation = "features_in_rows",
-    sample_type = NULL, qc_values = character(), reserve_values = character(),
+import_omics(abundance, metadata, sample_id, scale,
+    orientation = "features_in_rows",
+    sample_type = NULL, qc_values = character(),
+    reserve_values = character(),
     exclude_values = character(), study_values = NULL, batch = NULL,
     injection_order = NULL,
-    global_order = NULL, group = NULL, pool = NULL, common_pool = FALSE, subject = NULL,
-    covariates = NULL, feature_metadata = NULL, standards = character(),
+    global_order = NULL, group = NULL, pool = NULL,
+    common_pool = FALSE, subject = NULL,
+    covariates = NULL, feature_metadata = NULL,
+    standards = character(),
     negative_controls = character(),
-    zeros = "error", dilution = FALSE, history = "Unspecified processing",
+    zeros = "error", dilution = FALSE,
+    history = "Unspecified processing",
     prior = character(),
     single_run = FALSE)
 }

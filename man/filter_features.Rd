@@ -4,7 +4,8 @@
 \description{Retain rows meeting the chosen missingness rule and the minimum observation
 count. Report the original feature count as well as coverage after filtering.}
 \usage{
-filter_features(design, max_missing = .20, rule = "overall", min_observed = 5L)
+filter_features(design, max_missing = .20, rule = "overall",
+    min_observed = 5L)
 }
 \arguments{
 \item{design}{A validated design from \code{\link{assess_design}}.}

@@ -21,8 +21,15 @@ packages may report a NOTE about unavailable suggested packages.
 
 ## Checks
 
-The Linux source check uses R 4.5.0 and R CMD check --as-cran, including the
-PDF manual and rebuilt vignettes. Remote CRAN incoming checks are disabled
-on the network-restricted local host. Cross-platform CI tests release R on
-Linux, macOS and Windows, plus R-devel and oldrel-1 on Linux. CI installs
-optional engines separately for integration tests.
+* Debian GNU/Linux 13, R 4.5.0, R CMD check --as-cran with all suggested
+  packages installed, including PDF and HTML manuals and rebuilt vignettes.
+  The result was 0 errors, 0 warnings and 0 notes. The local host could not
+  fetch the CRAN package index. Remote incoming checks were disabled there.
+* GitHub Actions checked release R on Linux, macOS and Windows, oldrel-1
+  on Linux and R-devel on Linux without the PDF manual. The core jobs allow
+  unavailable suggested packages. All five checks passed.
+* Separate integration jobs passed 32 checks, including both upstream
+  wavelet packages. The simulated regression suite passed 25 studies and
+  checked that a design without measured controls yields no automatic choice.
+
+This is a first submission. A new-submission NOTE is expected.

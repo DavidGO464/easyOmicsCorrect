@@ -38,7 +38,7 @@ trade-offs.
 \code{\link{assess_design}},
 \code{\link{plan_pipelines}},
 \code{\link{compare_pipelines}},
-\code{\link{select_pipeline}},
+\code{\link{select_pipeline}},\cr
 \code{\link{correct_pipeline}},
 \code{\link{export_pipeline}},
 \code{\link{example_study}},

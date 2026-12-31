@@ -30,7 +30,8 @@ if (interactive() && isTRUE(p$wave$menu$eligible)) {
     r <- compare_pipelines(p)
     if ("complete" \%in\% names(r$wave$fits)) {
         out <- tempfile()
-        export_waveica(r, out, "complete", "Complete feature sensitivity analysis")
+        export_waveica(r, out, "complete",
+                       "Complete feature sensitivity analysis")
         unlink(out, recursive = TRUE)
     }
 }

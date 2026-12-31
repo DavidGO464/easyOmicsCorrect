@@ -5,7 +5,8 @@
 features. Interpret the results as sensitivity to simulated missingness.}
 \usage{
 benchmark_imputation(design, methods = c("knn_cr", "knn_tn"),
-  rates = c(.05, .1, .2, .3), mechanisms = c("MCAR", "MAR", "low_tail"),
+  rates = c(.05, .1, .2, .3), mechanisms = c("MCAR", "MAR",
+    "low_tail"),
   repeats = 1L, seed = 71L, k = 3L)
 }
 \arguments{

@@ -5,9 +5,12 @@
 biological diagnostics do not determine the automatic choice. Examine the
 decision status before preparing a matrix.}
 \usage{
-run_suite(design, methods = c("raw", "align", "linear", "loess", "loess_align"),
-    normalizations = "none", imputation = "complete", max_missing = 0.2, rule = "overall",
-    seed = 31L, span = 0.8, tune = FALSE, coverage = 0.9, ntree = 300L, components = 3L,
+run_suite(design, methods = c("raw", "align", "linear", "loess",
+    "loess_align"),
+    normalizations = "none", imputation = "complete",
+    max_missing = 0.2, rule = "overall",
+    seed = 31L, span = 0.8, tune = FALSE, coverage = 0.9,
+    ntree = 300L, components = 3L,
     lambda = 1, cutoff = 0.1, limit = 50L, bootstrap = 200L,
     selection = c("native", "qc_adaptive"),
     global_shift = c("unknown", "plausible", "unlikely"))

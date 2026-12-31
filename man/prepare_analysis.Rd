@@ -6,9 +6,11 @@ transform intensities and apply the chosen scaling. PCA and PLS-DA require
 complete nonconstant features. The limma preset requires unscaled log2
 intensities.}
 \usage{
-prepare_analysis(result, target = c("PCA", "limma", "PLS-DA", "custom"),
+prepare_analysis(result, target = c("PCA", "limma", "PLS-DA",
+    "custom"),
     transformation = "log2",
-    imputation = "none", scaling = NULL, id = NULL, incomplete = "error", lambda = 1,
+    imputation = "none", scaling = NULL, id = NULL,
+    incomplete = "error", lambda = 1,
     max_missing = 0.2, seed = 31L, allow_adjusted = FALSE)
 }
 \arguments{

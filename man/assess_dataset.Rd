@@ -4,7 +4,8 @@
 \description{Inspect technical constraints and method eligibility before fitting. Screening
 here leaves all features in the design.}
 \usage{
-assess_dataset(design, max_missing = 0.2, rule = "overall", min_observed = 5L)
+assess_dataset(design, max_missing = 0.2, rule = "overall",
+    min_observed = 5L)
 }
 \arguments{
 \item{design}{A validated design.}

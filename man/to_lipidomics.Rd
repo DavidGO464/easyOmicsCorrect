@@ -4,8 +4,10 @@
 \description{Check the original experiment against the imported snapshot and add an assay.
 Unsupported rows and columns outside the fitted scope receive missing values.}
 \usage{
-to_lipidomics(result, object, assay_name = "Area_corrected", id = NULL,
-    transformation = c("original", "log2", "linear"), imputation = "none",
+to_lipidomics(result, object, assay_name = "Area_corrected",
+    id = NULL,
+    transformation = c("original", "log2", "linear"),
+    imputation = "none",
     reason = NULL)
 }
 \arguments{

@@ -6,10 +6,14 @@ Declare prior operations that are absent from its history. This adapter does
 not parse lipid names.}
 \usage{
 from_lipidomics(object, measure = "Area", sample_type = NULL,
-    qc_values = character(), study_values = NULL, reserve_values = character(),
-    exclude_values = character(), batch = NULL, injection_order = NULL,
-    global_order = NULL, group = NULL, pool = NULL, common_pool = FALSE,
-    subject = NULL, covariates = NULL, negative_controls = character(),
+    qc_values = character(), study_values = NULL,
+    reserve_values = character(),
+    exclude_values = character(), batch = NULL,
+    injection_order = NULL,
+    global_order = NULL, group = NULL, pool = NULL,
+    common_pool = FALSE,
+    subject = NULL, covariates = NULL,
+    negative_controls = character(),
     zeros = "error", dilution = FALSE, single_run = FALSE,
     all_biological = FALSE, prior = character())
 }
