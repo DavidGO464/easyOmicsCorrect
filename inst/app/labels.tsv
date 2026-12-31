@@ -1,0 +1,186 @@
+key|en|es
+title|Intensity correction · Local study · Version|Corrección de intensidades · Estudio local · Versión
+demo|Use the simulated study|Usar el estudio simulado
+x|1 · Abundance matrix|1 · Matriz de abundancias
+md|2 · Injection metadata|2 · Metadatos de inyecciones
+feat|Optional feature annotations|Anotaciones opcionales por analito
+browse|Browse…|Examinar…
+empty|No file selected|Ningún archivo seleccionado
+orientation|Each matrix row represents|Cada fila de la matriz representa
+features_in_rows|A feature|Un analito
+samples_in_rows|An injection|Una inyección
+scale|Input scale|Escala de entrada
+choose|Select…|Seleccionar…
+linear|Linear|Lineal
+zeros|Linear zeros represent missing measurements|Los ceros en escala lineal indican datos faltantes
+onlystudy|I confirm all injections are biological samples|Confirmo que todas las inyecciones son biológicas
+one|One run, with no batch column|Una sola corrida, sin columna de lote
+shared|One QC pool is shared across batches|Los lotes comparten el mismo pool de QC
+prior|Already applied|Ya se aplicó
+drift|Drift correction|Corrección de deriva
+batch|Batch|Lote
+normalization|Normalization|Normalización
+imputation|Imputation|Imputación
+history|Prior processing|Procesamiento previo
+dilution|Sample dilution is plausible|Es razonable asumir dilución
+maxna|Maximum missing biological values (%)|Máximo de NA biológicos (%)
+rule|Detection rule|Evaluar detección
+overall|Overall|Global
+each_group|In every group|En cada grupo
+any_group|In at least one group|En algún grupo
+filter|Apply the feature filter|Aplicar el filtro a las filas
+filter_help|The audit alone keeps all features. QC and reserve samples are never imputed.|La auditoría por sí sola conserva todas las filas. Los QC y las reservas nunca se imputan.
+design|1 · Design|1 · Diseño
+requirements|Methods and requirements|Métodos y requisitos
+preliminary|Eligibility is preliminary. Fitting may reveal additional limitations.|La elegibilidad es preliminar. El ajuste puede revelar limitaciones adicionales.
+missing_title|Missing data|Datos faltantes
+audit|Download audit CSV|Descargar auditoría CSV
+compare|2 · Compare|2 · Comparar
+adaptive|Compare selected normalizations with held-out QCs (experimental)|Evaluar las normalizaciones elegidas con QC separados (experimental)
+shift|Could there be a global biological shift?|¿Podría haber un cambio biológico global?
+unknown|Unknown|Se desconoce
+plausible|Yes, plausible|Sí, es plausible
+unlikely|Unlikely given the study design|Poco probable según el diseño
+norm|Add normalization alternatives|Añadir alternativas de normalización
+median|Median|Mediana
+imp|Handling missing data for methods requiring complete input|Datos faltantes en métodos que exigen datos completos
+complete|Complete features only|Solo analitos completos
+tune|Tune LOESS by internal validation|Ajustar LOESS con validación interna
+run|Compare methods|Comparar métodos
+run_help|Raw data are always included. External methods may take several minutes.|Se incluye la matriz original como referencia. Los métodos externos pueden tardar varios minutos.
+results|3 · Results|3 · Resultados
+score_help|The selector uses native methods. Adaptive mode can also compare their normalized variants when dilution is plausible. Shared error compares held-out QCs on common features. NA indicates limited evidence or an exploratory fit.|La selección usa métodos nativos. El modo adaptativo compara también sus normalizaciones si la dilución es plausible. El error compartido compara los QC de evaluación en un panel común. NA indica evidencia insuficiente o un ajuste exploratorio.
+report|Results CSV|Resultados CSV
+full|Private study RDS|Estudio RDS privado
+export|4 · Export|4 · Exportar
+export_help|The master matrix contains biological samples only. Missing values stay missing and unsupported rows retain their original measurements.|La matriz maestra contiene solo muestras biológicas. Se conservan los NA y las filas sin soporte permanecen sin corregir.
+master|Master matrix CSV|Matriz maestra CSV
+support_button|Feature support|Soporte por analito
+prepare|Prepare a copy|Preparar una copia
+target|Analysis target|Destino del análisis
+custom|Custom|Personalizado
+trans|Transformation|Transformación
+original|Original scale|Escala original
+sc|Scaling|Escalado
+none|None|Ninguno
+center|Center|Centrado
+auto|Autoscale|Autoescalado
+range|Range|Rango
+power|Power|Potencia
+fill|Final imputation|Imputación final
+drop|Drop unusable rows|Excluir filas que no se puedan usar
+ready|Prepared matrix CSV|Matriz preparada CSV
+prep|Copy and mask RDS|Copia y máscara RDS
+privacy|RDS files can contain study data and metadata. Store them privately. Downloads retain stable variable names and method IDs in both languages.|Los archivos RDS pueden contener datos y metadatos del estudio. Guárdalos en privado. Las descargas conservan los mismos nombres de variables e identificadores en ambos idiomas.
+sample_id|Injection ID|ID de inyección
+sample_type|Sample type|Tipo de muestra
+injection_order|Injection order|Orden de inyección
+group|Biological group|Grupo biológico
+pool|QC pool|Pool de QC
+subject|Subject|Sujeto
+global_order|Global acquisition order|Orden global de adquisición
+unassigned|Unassigned|Sin asignar
+cov|Covariates to protect in ComBat and limma|Covariables a proteger en ComBat y limma
+assign|Assign role|Clasificar
+sample|Biological sample|Muestra biológica
+qc|Training and check QC pool|Pool de QC para ajuste y evaluación
+reserve|Reserved reference|Referencia reservada
+exclude|Blank or exclude|Blanco o excluir
+standards|Internal standards|Estándares internos
+neg|Negative controls|Controles negativos
+confirm_role|Map sample type or confirm all injections are biological.|Asigna tipo de muestra o confirma que todas las inyecciones son biológicas.
+count|%d of %d features · %d biological · %d QC · %d reserved · %d known batches|%d de %d analitos · %d biológicas · %d QC · %d reservas · %d lotes conocidos
+aliased|Group and batch are confounded. Their effects cannot be separated.|Grupo y lote están confundidos. No se pueden separar sus efectos.
+partial overlap|Some groups are absent from one or more batches. Review the design.|Algunos grupos faltan en uno o más lotes. Revisa el diseño.
+not assessed|Group and batch overlap could not be assessed.|No se pudo evaluar el solapamiento entre grupos y lotes.
+overlap|Groups overlap across batches.|Hay solapamiento entre grupos y lotes.
+methods|Eligible methods|Métodos elegibles
+progress|Comparing methods|Comparando métodos
+changed|Settings changed. Run the comparison again.|Cambiaste parámetros. Vuelve a comparar.
+finished|Comparison complete.|Comparación terminada.
+review|QCs favor %s. Review possible global biological shifts before normalizing.|Los QC favorecen %s. Revisa posibles cambios biológicos globales antes de normalizar.
+abstain|No automatic selection|Sin selección automática
+selected|Technical selection|Selección técnica
+needqc|Too few QCs for comparison.|No hay suficientes QC para comparar.
+plot|Held-out QC error (log2)|Error en QC de evaluación (log2)
+class_title|Lipid class diagnostics|Diagnóstico por clase
+class_help|Compare the export choice with raw data. Changes are descriptive.|Compara la opción elegida para exportación con los datos originales. Los cambios son descriptivos.
+classes|Classes|Clases
+structure|Carbons and double bonds|Carbonos y dobles enlaces
+correlations|Correlations|Correlaciones
+export_id|Result to export|Resultado a exportar
+dimensions|%d × %d · %d imputed cells · %d rows dropped during preparation|%d × %d · %d celdas imputadas · %d filas descartadas al preparar
+yes|Yes|Sí
+no|No|No
+method|Method|Método
+package|Package|Paquete
+eligible|Eligible|Disponible
+reason|Reason|Motivo
+summary|How it works|Cómo funciona
+feature|Feature|Analito
+observed|Observed|Observados
+missing|Missing fraction|Fracción faltante
+qc_missing|Missing QC fraction|Fracción faltante en QC
+screen|Passes screen|Pasa el filtro
+differential_detection|Differential detection|Detección diferencial
+absent_batch|Absent in a batch|Ausente en un lote
+can_impute|Can impute|Imputable
+id|Pipeline|Pipeline
+support|Support|Soporte
+qc_coverage|QC coverage|Cobertura de QC
+selector|In selection|En selección
+qc_error|QC error|Error de QC
+se|SE|EE
+qc_rsd|QC RSD|RSD de QC
+shared_error|Shared error|Error compartido
+delta_lo|Lower change limit|Límite inferior del cambio
+delta_hi|Upper change limit|Límite superior del cambio
+offset|Offset|Desplazamiento
+drift_range|Drift range|Rango de deriva
+shortlist|Shortlisted|Preseleccionado
+temporary|Temporarily filled|Imputados temporalmente
+state|State|Estado
+seconds|Seconds|Segundos
+fitted|Fitted|Ajustado
+failed|Failed|Falló
+ineligible|Ineligible|No elegible
+class|Class|Clase
+n|Features|Analitos
+supported|Supported|Con soporte
+common|Shared|Compartidos
+bio_missing|Missing biological fraction|Fracción biológica faltante
+all_qc_n|All QCs|Todos los QC
+all_qc_rsd_before|All QC RSD before|RSD de todos los QC antes
+all_qc_rsd_after|All QC RSD after|RSD de todos los QC después
+check_n|Check QCs|QC de evaluación
+paired_rsd_n|Paired features|Analitos pareados
+check_rsd_before|Check RSD before|RSD de evaluación antes
+check_rsd_after|Check RSD after|RSD de evaluación después
+annotation_review|Review annotation|Revisar anotación
+warnings|Warnings and diagnostic details|Advertencias y detalles diagnósticos
+error|Check the data and settings.|Revisa los datos y la configuración.
+detail|Original diagnostic|Diagnóstico original
+about_raw|Keep input measurements as the reference.|Conserva las mediciones originales como referencia.
+about_align|Align batch medians using the shared QC pool.|Alinea medianas de lote con el pool de QC compartido.
+about_linear|Estimate a straight-line trend from ordered training QCs.|Estima una tendencia lineal con QC de ajuste ordenados.
+about_loess|Estimate curved drift by local regression on training QCs.|Estima deriva no lineal con regresión local sobre los QC de ajuste.
+about_loess_align|Remove LOESS drift, then align batch QC medians.|Corrige la deriva por LOESS y luego alinea las medianas de QC por lote.
+about_linear_align|Remove linear drift, then align batch QC medians.|Corrige la deriva lineal y luego alinea medianas de QC por lote.
+about_qcrfsc|Fit a random forest to QC intensity versus run order within each batch.|Ajusta un bosque aleatorio por lote según el orden de inyección de los QC.
+about_serrf|Predict technical variation from time, batch and other features in QCs.|Predice variación técnica según tiempo, lote y otros analitos de los QC.
+about_tiger|Use an ensemble with correlated predictors selected from training QCs.|Combina modelos con predictores correlacionados elegidos en QC de ajuste.
+about_combat|Adjust batch location and scale by empirical Bayes.|Ajusta localización y escala entre lotes mediante Bayes empírico.
+about_limma|Regress out batch while protecting specified covariates.|Retira el efecto de lote por regresión y protege las covariables indicadas.
+about_eigenms|Estimate unwanted variation from residual components after modeling groups.|Estima variación no deseada a partir de residuos tras modelar los grupos.
+about_ruv_random|Estimate nuisance factors from negative controls with ridge shrinkage.|Estima factores técnicos con controles negativos y regularización ridge.
+about_waveica|Use wavelets and independent components on ordered samples with batch labels.|Utiliza ondículas y componentes independientes con muestras ordenadas y lotes conocidos.
+about_waveica2|Use wavelets and independent components with global acquisition order.|Utiliza ondículas y componentes independientes con el orden global de adquisición.
+about_nomis|Model variation using multiple internal standards.|Modela la variación con varios estándares internos.
+about_pqn|Estimate relative dilution by the median ratio to a reference.|Estima la dilución relativa por la mediana de cocientes frente a una referencia.
+about_median|Rescale each injection by its median intensity.|Reescala cada inyección según su intensidad mediana.
+about_tic|Rescale by total intensity on a common complete panel.|Reescala por la intensidad total de un panel común completo.
+uploaded|Upload complete|Carga completada
+combined_help|LOESS + ComBat and LOESS + limma remove within-batch drift first and then adjust batch effects on biological samples. These fits are exploratory.|LOESS + ComBat y LOESS + limma corrigen primero la deriva dentro de cada lote y luego el efecto de lote en las muestras biológicas. Son ajustes exploratorios.
+impute_help|Temporary imputation is limited to eligible biological cells. The original missing values are restored after correction. Final imputation is a separate export choice.|La imputación temporal solo afecta celdas biológicas elegibles. Los valores faltantes se restauran tras la corrección. La imputación final se elige por separado al exportar.
+pqn|PQN|PQN
+tic|TIC|TIC

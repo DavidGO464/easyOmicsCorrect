@@ -2,7 +2,9 @@
 \alias{launch_app}
 \title{Launch the local Shiny interface}
 \description{Open the interactive interface to map study tables and explore candidate
-workflows. Requires the optional shiny package.}
+workflows. Requires the optional shiny package. English is the default.
+Use the language selector for Spanish. Method IDs and downloaded data
+schemas remain stable. External diagnostics can retain their original text.}
 \usage{
 launch_app(...)
 }

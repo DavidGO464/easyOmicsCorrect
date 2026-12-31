@@ -10,6 +10,10 @@ on:
       - '.github/scripts/integration.R'
       - '.github/scripts/install.R'
       - '.github/scripts/shiny.R'
+      - '.github/scripts/lipid-bridge.R'
+      - 'inst/app/**'
+      - 'R/**'
+      - 'DESCRIPTION'
 permissions:
   contents: read
 jobs:
@@ -36,6 +40,8 @@ jobs:
           - {label: 'QRILC', os: windows-latest, tests: QRILC}
           - {label: 'Excel', os: ubuntu-latest, tests: excel}
           - {label: 'S4 assay round-trip', os: windows-latest, tests: bridge}
+          - {label: 'easyLipidomics round trip', os: windows-latest, tests: easyLipidomics}
+          - {label: 'lipidr round trip', os: windows-latest, tests: lipidr}
           - {label: 'Shiny server', os: ubuntu-latest, tests: shiny}
           - {label: 'Mixed model diagnostic', os: ubuntu-latest, tests: r2_diff}
     steps:
@@ -51,4 +57,8 @@ jobs:
           GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
         run: Rscript .github/scripts/install.R ${{ matrix.tests }}
       - name: Exercise installed methods
+        if: matrix.tests != 'easyLipidomics' && matrix.tests != 'lipidr'
         run: Rscript .github/scripts/integration.R ${{ matrix.tests }}
+      - name: Test the installed lipidomics provider in isolation
+        if: matrix.tests == 'easyLipidomics' || matrix.tests == 'lipidr'
+        run: Rscript .github/scripts/lipid-bridge.R ${{ matrix.tests }}

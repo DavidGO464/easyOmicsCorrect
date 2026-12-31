@@ -6,7 +6,7 @@ Start with a mass spectrometry abundance matrix and an injection table from a me
 
 [![R-CMD-check](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/R-CMD-check.yaml)
 
-**R 4.1+** · **Version 0.3.2** · **GPL-3** · **Local R and Shiny workflows**
+**R 4.1+** · **Version 0.3.3** · **GPL-3** · **Local R and Shiny workflows**
 
 [Workflow](#reference-pipeline) · [Quick start](#quick-start) · [Two files](#bring-your-own-data) · [Methods](#methods-and-implementations) · [Missing values](#missing-values) · [Export](#prepare-and-export)
 
@@ -272,9 +272,29 @@ To document a manual choice, supply a fitted `id` and a nonempty `reason` to `ex
 
 ## Other ways to work
 
-- **Local app.** Install `shiny`, then call `easyOmicsCorrect::launch_app()` in an interactive session. The Spanish interface includes a demo, column mapping, method selection, comparison and export.
-- **Existing R objects.** Import a pmartR object with `from_pmart()`. Use `from_lipidomics()` and `to_lipidomics()` with a verified, summarized easyLipidomics assay. With class annotations, `lipid_diagnostics()` summarizes class shifts, standards, correlations and structural trends where available. Enrichment is independent of preprocessing.
+- **Local app.** Install `shiny`, then call `easyOmicsCorrect::launch_app()` in an interactive session. English is the default. Switch to **Español** at any point without uploading the files again. The design tab explains each method and shows why a method might be unavailable. Downloads keep the same column names and method IDs in both languages. Unrecognized third-party diagnostics retain their original text.
+- **Existing R objects.** Import a pmartR object with `from_pmart()`. Use `from_lipidomics()` and `to_lipidomics()` with a verified, summarized `LipidomicsExperiment`. With class annotations, `lipid_diagnostics()` summarizes class shifts, standards, correlations and structural trends where available. Enrichment is independent of preprocessing.
 - **Detailed control.** Use `plan_pipelines()`, `compare_pipelines()`, `select_pipeline()` and `export_pipeline()` for the lower-level workflow. Use `correct_pipeline()` for a specified fit and `export_waveica()` for an exploratory wavelet result.
+
+### Working with lipidomics experiments
+
+[Bioconductor lipidr](https://bioconductor.org/packages/lipidr/) introduced the `LipidomicsExperiment` class. [easyLipidomics](https://github.com/DavidGO464/easyLipidomics) is an independently maintained derivative that also defines it. **Load only the package that created your object in a fresh R session.** Neither provider is required for the two-table workflow. The adapter uses the Bioconductor `SummarizedExperiment` and `S4Vectors` interfaces.
+
+The round trip was tested with easyLipidomics 1.9.0 and lipidr 2.28.0 in separate R sessions. Summarize transitions first. Check the assay's logged and normalized flags and declare any unrecorded processing with `prior`. The adapter reads existing annotations. Name parsing stays with the original provider.
+
+```r
+# experiment is a summarized object with the indicated colData fields.
+d <- from_lipidomics(experiment, measure = "Area", sample_type = "type",
+                     qc_values = "qc", batch = "batch", pool = "pool",
+                     injection_order = "order")
+comparison <- run_suite(d)
+if (!is.na(comparison$selected)) {
+    corrected <- to_lipidomics(comparison, experiment,
+                               assay_name = "Area_corrected")
+}
+```
+
+The original assay and annotations are preserved. The new assay marks unsupported features and excluded samples as missing. Inspect its support flags and masks in experiment metadata before analysis. The [integration test](.github/scripts/lipid-bridge.R) constructs an example with each provider and checks missing controls, imputation and re-import.
 
 Read the guides on [two-table input](vignettes/two-tables.Rmd) and [QC and missingness](vignettes/qc-and-missingness.Rmd). To regenerate the figures, run `Rscript tools/readme-figures.R` from the source root after installation. The KORA panel requires `TIGERr`.
 
@@ -287,7 +307,7 @@ Open [Actions](https://github.com/DavidGO464/easyOmicsCorrect/actions), choose a
 | Workflow | When it runs | What to inspect |
 |---|---|---|
 | [R-CMD-check](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/R-CMD-check.yaml) | Push or pull request to main, or manually | R release on Linux, macOS and Windows, plus R-devel with `--as-cran` and the previous R release on Linux. Optional dependencies may be absent. |
-| [Integration-tests](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/integration.yaml) | Mondays at 07:27 UTC, after changes to the integration checks, or manually | Open the job summaries for individual methods. An unavailable fit fails the test. The Shiny test exercises the server and the S4 test uses a minimal assay fixture. |
+| [Integration-tests](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/integration.yaml) | Mondays at 07:27 UTC, after changes to R code, metadata, the app or integration checks, or manually | Open the job summaries for individual methods. An unavailable fit fails the test. Tests cover both languages, a minimal S4 fixture and separate installations of easyLipidomics and lipidr. |
 | [Scientific-validation](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/scientific.yaml) | Changes to R code, package metadata or the validation checks on main, or manually before release | Download the CSV artifact for 25 synthetic studies. Compare reserved QC dispersion and errors in log2 intensities and group effects with the raw baseline. These tests detect regressions on fixed simulations. They do not establish performance on other cohorts. |
 | [Win-builder](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/win-builder.yaml) | Manual submission on main. Workflow edits only rehearse the build. | Choose a Windows R version. Leave **Send this package** unchecked for a build rehearsal. Check it to submit once. The service emails the maintainer in DESCRIPTION. A successful upload alone does not establish that the remote check passed. |
 

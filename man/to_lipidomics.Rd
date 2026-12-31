@@ -12,8 +12,9 @@ to_lipidomics(result, object, assay_name = "Area_corrected",
 }
 \arguments{
 \item{result}{Result returned by \code{\link{run_suite}}.}
-\item{object}{An unchanged LipidomicsExperiment created with easyLipidomics.
-Tested with version 1.9.0. Summarize transitions first.}
+\item{object}{A summarized LipidomicsExperiment from easyLipidomics
+(tested with 1.9.0) or lipidr (tested with 2.28.0). Use the unchanged source
+object and load only its original provider in a fresh R session.}
 \item{assay_name}{A new name. Existing assays are never replaced.}
 \item{id, reason}{A fitted choice and a rationale if overriding or when
 automatic selection abstains.}

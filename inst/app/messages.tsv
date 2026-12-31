@@ -1,0 +1,99 @@
+en|es
+normalization already applied|Ya se normalizó
+prior correction declared|Se declaró una corrección previa
+batch unknown|Lote desconocido
+need >=3 training QCs per batch|Se necesitan al menos 3 QC de ajuste por lote
+one identified QC material per batch required|Identifica un único material de QC por lote
+need common QC across batches|Se requiere el mismo QC en todos los lotes
+no complete order|Orden incompleto
+need >=8 LOESS training QCs|LOESS requiere al menos 8 QC de ajuste por lote
+insufficient bracketing or excessive QC gap|Faltan QC en los extremos o hay intervalos demasiado largos
+PQN assumption not confirmed|Falta confirmar el supuesto de PQN
+require order, pool and batch|Se requieren orden, pool y lote
+insufficient training QC coverage|Cobertura insuficiente de QC de ajuste
+require a shared pool and >=6 training QC per batch|Se necesita un pool común y al menos 6 QC de ajuste por lote
+missing order|Falta el orden de inyección
+TIGER requires >=7 eligible analytes here|TIGER requiere al menos 7 analitos elegibles
+need >=2 biological batches with replication|Se necesitan al menos 2 lotes con réplicas biológicas
+require a unique global sequence and >=12 samples|Se requiere un orden global único y al menos 12 muestras
+requires replicated biological groups|Se necesitan grupos biológicos con réplicas
+declare negative control analytes|Indica los analitos de control negativo
+declare multiple internal standards|Indica varios estándares internos
+confirm dilution assumption|Confirma el supuesto de dilución
+prior correction declared; review original matrix|Se declaró una corrección previa. Revisa la matriz original
+group and batch confounded|Grupo y lote están confundidos
+Aliased terms or no residual degrees of freedom|Términos redundantes o sin grados de libertad residuales
+Incomplete group annotation|Faltan etiquetas de grupo
+Incomplete covariate annotation|Faltan datos de covariables
+too few biological observations|Muy pocas observaciones biológicas
+undetected in a batch|Sin detecciones en un lote
+undetected in a group|Sin detecciones en un grupo
+overall missingness above limit|Fracción faltante global superior al límite
+group above limit|Un grupo excede el límite
+insufficient independent QC evidence|No hay suficiente evidencia independiente de QC
+single batch|Un solo lote
+confounded design|Diseño con confusión entre lote y grupo
+insufficient common support or alternatives|Faltan analitos compartidos o métodos alternativos
+normalization requires review of global biological shifts|Revisa posibles cambios biológicos globales antes de normalizar
+ranked|Clasificación completada
+need unique numeric global_order across biological samples|Se requiere un orden global numérico y único entre muestras biológicas
+too few biological injections|Muy pocas inyecciones biológicas
+too few eligible features|Muy pocos analitos elegibles
+empty biological injection after filtering|Una inyección biológica quedó sin datos tras filtrar
+Expected a table or a local file|Se esperaba una tabla o archivo local
+Invalid numeric data|Datos numéricos no válidos
+First column must contain row IDs|La primera columna debe contener identificadores de fila
+Duplicate metadata headers|Hay encabezados duplicados en los metadatos
+Injection IDs must match exactly before exclusions|Los identificadores de inyección deben coincidir antes de las exclusiones
+Ambiguous role mapping|Asignación ambigua de tipos de muestra
+Map every observed role explicitly with study_values, qc_values, reserve_values and exclude_values|Asigna cada tipo de muestra a una categoría
+Provide sample_type for role mapping|Indica la columna de tipo de muestra
+At least one biological sample required|Se requiere al menos una muestra biológica
+Choose a batch column or single_run|Elige una columna de lote o una sola corrida
+Duplicate global order|El orden global contiene duplicados
+Choose a pool column or common_pool|Elige una columna de pool o un pool común
+Conflicting covariate names|Nombres de covariables en conflicto
+Feature ID mismatch|Los identificadores de analitos no coinciden
+Unknown control analyte|Analito de control desconocido
+Use TRUE/FALSE for standard and negative|Usa TRUE/FALSE para estándares y controles negativos
+Require unique nonblank IDs for each sample and feature|Cada muestra y analito necesita un identificador único y no vacío
+Require finite observed values and positive linear abundances. Encode missing values as NA.|Usa valores finitos y abundancias lineales positivas. Codifica los valores faltantes como NA.
+Annotations need one row per feature ID|Se requiere una fila de anotaciones por identificador
+Sample ID mismatch|Los identificadores de muestra no coinciden
+Use finite numeric injection order|Usa un orden de inyección numérico y finito
+Duplicate injection order within batch|El orden de inyección se repite dentro de un lote
+Use original QC measurements before imputation|Usa las mediciones originales de QC antes de imputar
+Group rules require known groups on every biological sample|Las reglas por grupo requieren grupos conocidos para todas las muestras biológicas
+No feature passes this biological screen|Ningún analito supera este filtro biológico
+No usable features|No hay analitos utilizables
+No supported variables|Ninguna variable tiene soporte
+No usable analytes|No hay analitos utilizables
+Adaptive normalization needs unnormalized data and a plausible dilution effect|La normalización adaptativa requiere datos sin normalizar y dilución plausible
+Adaptive selection requires at least three non-control features|La selección adaptativa necesita al menos tres analitos que no sean controles
+Reduce candidates or increase limit explicitly|Reduce el número de candidatos o aumenta el límite en R
+Need >=9 training QC per batch for internal tuning|El ajuste interno necesita al menos 9 QC de entrenamiento por lote
+No common internal validation predictions|No hay predicciones comunes para la validación interna
+QC gap or extrapolation|Intervalo excesivo entre QC o extrapolación
+Insufficient eligible analytes|No hay suficientes analitos elegibles
+Incomplete validation QC. Restrict to a prespecified complete panel|QC de evaluación incompletos. Restringe el análisis a un panel completo predefinido
+Incomplete standard|Estándar incompleto
+Incomplete negative control|Control negativo incompleto
+Incomplete or excluded standard|Estándar incompleto o excluido
+Incomplete or excluded negative control|Control negativo incompleto o excluido
+Not enough independent negative controls|No hay suficientes controles negativos independientes
+Need >=3 normalization signals|La normalización requiere al menos tres señales
+TIC requires a common complete panel|TIC requiere un panel común completo
+Unreliable normalization factors|Factores de normalización poco fiables
+The limma preset requires unscaled log2 values|La configuración de limma requiere log2 sin escalado
+Prior batch adjustment declared|Se declaró un ajuste de lote previo
+Prefer including batch in the model. Override only for sensitivity analysis|Incluye el lote en el modelo. Reserva la excepción para un análisis de sensibilidad
+Some normalization factors are undefined|Algunos factores de normalización no están definidos
+Power scaling requires linear values|El escalado por potencia requiere valores lineales
+Transformation overflow|La transformación excede el rango numérico
+Unusable features. Inspect missingness or select incomplete='drop'|Revisa los valores faltantes o activa la exclusión de filas no utilizables
+Insufficient target variation|Variabilidad insuficiente del analito
+No usable predictor|No hay predictores utilizables
+Insufficient biological matrix support|Faltan mediciones biológicas para imputar
+Constant target with missing cells|Analito constante con datos faltantes
+Incomplete or invalid imputation|Imputación incompleta o no válida
+No non-control features|Solo hay analitos de control

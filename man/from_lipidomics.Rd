@@ -18,8 +18,9 @@ from_lipidomics(object, measure = "Area", sample_type = NULL,
     all_biological = FALSE, prior = character())
 }
 \arguments{
-\item{object}{An unchanged LipidomicsExperiment created with easyLipidomics.
-Tested with version 1.9.0. Summarize transitions first.}
+\item{object}{A summarized LipidomicsExperiment from easyLipidomics
+(tested with 1.9.0) or lipidr (tested with 2.28.0). Use the unchanged source
+object and load only its original provider in a fresh R session.}
 \item{measure}{Source assay, with verified logged and normalized flags.}
 \item{sample_type, batch, injection_order, global_order, group, pool, subject, covariates}{Names in colData. See \code{\link{import_omics}} for their roles.}
 \item{qc_values, study_values, reserve_values, exclude_values}{Disjoint labels

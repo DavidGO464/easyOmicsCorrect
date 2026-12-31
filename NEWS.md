@@ -1,3 +1,13 @@
+# easyOmicsCorrect 0.3.3
+
+* Separate workflow planning, fitting, support checks, scoring and selection.
+  Document the role of technical controls and the one standard error rule.
+* Switch between English and Spanish in the local app. Review method
+  explanations, exclusion reasons, warnings and results in either language.
+* Recognize lipidomics object provenance and verify assay round trips with
+  easyLipidomics 1.9.0 and lipidr 2.28.0 in independent sessions.
+* Add a cross-version comparison for native workflows and public signatures.
+
 # easyOmicsCorrect 0.3.2
 
 * Document arguments, return values and examples separately for each exported function.
