@@ -1,4 +1,4 @@
-# easyOmicsCorrect <img src="man/figures/logo.png" align="right" height="150" alt="easyOmicsCorrect logo">
+# easyOmicsCorrect <img src="man/figures/logo.svg" align="right" height="150" alt="easyOmicsCorrect logo">
 
 **Which correction does your experiment actually support?**
 
@@ -14,9 +14,9 @@ Start with a mass spectrometry abundance matrix and an injection table from a me
 
 For a study with repeated pooled QCs, start by comparing **uncorrected data, drift correction alone, alignment alone and drift followed by alignment**. Each candidate starts from the same input matrix.
 
-![Simulated injection order in three batches. Each batch contains 40 biological samples, 11 training QCs, three check QCs and two reserved controls.](man/figures/pipeline.png)
+![One 56-injection schedule repeated across three simulated batches. Each batch contains 40 biological samples, 11 training QCs, three check QCs and two reserved controls.](man/figures/pipeline.png)
 
-*Injection order in the [quick start](#quick-start) simulation. Each point represents one injection. The split between training and check QCs is determined before fitting.*
+*The [quick start](#quick-start) simulation repeats this schedule in three batches. QC positions stay fixed. The order of biological groups and the measured intensities vary by batch.*
 
 1. **Import and audit.** Match the abundance matrix (features × samples, including QCs) to metadata by injection ID. Check the scale, missing values and potential confounding.
 2. **Assign QC roles.** Use training QCs to fit corrections and check QCs to compare candidates. Set reserved controls aside for independent evaluation.
@@ -88,15 +88,20 @@ This example contains 120 biological injections, 33 training QCs, nine check QCs
 
 ## What changed in the simulation?
 
-![QC trajectories for simulated feature L0003 before and after LOESS and batch alignment, with one column per batch on a common log2 scale.](man/figures/drift.png)
+![Feature L0003 across three batches. The upper panels show uncorrected QC measurements and fitted LOESS curves. The lower panels show measurements after LOESS and alignment on the same log2 scale.](man/figures/drift.png)
 
-For feature L0003, a dip early in each batch is still visible after LOESS and alignment. The batch baselines are closer together. Lines connect measured QCs in acquisition order. The score below uses **all 50 shared features**.
+The black curve shows the LOESS fit for L0003 using only training QCs. Thin lines connect measured QCs, including the check QCs held out of the fit. The within-batch range fell from **0.83–1.09 to 0.43–0.59** log2 units across the three batches. Some early drift remains visible.
 
 ### Compare the five pipelines
 
-![Mean check QC error by pipeline. LOESS followed by alignment has the lowest error, 0.0906 log2 units, compared with 0.2169 for uncorrected data.](man/figures/scores.png)
+![The one-SE rule selects LOESS plus alignment with simulated drift and offsets. Without those effects, alignment has the lowest error but the uncorrected baseline is within one SE and is selected.](man/figures/scores.png)
 
-The diamond marks the selected pipeline. Horizontal bars show ±1 standard error across the three batches. Mean batch error fell from **0.2169 to 0.0906** log2 units in this simulation. These checks informed selection. Use separately reserved material to estimate how well a chosen method transfers to new measurements.
+Both panels use **50 shared features** and the same seed. The horizontal axes have different scales. Bars show ±1 standard error (SE) across three batches. The shaded band extends from the lowest mean error to that minimum plus its SE. Among candidates whose **point estimates** fall in the band, the selector prefers the simplest (blue diamond).
+
+- **Drift and batch offsets** (`"combined"`). LOESS followed by alignment is the only candidate below the 0.0937 cutoff. Mean error falls from 0.217 to 0.091 log2 units.
+- **No drift or batch offsets** (`"clean"`). Alignment has the lowest error (0.058), but the baseline (0.059) also falls within the band. The selector keeps the **uncorrected data**.
+
+Check QCs guide selection. Use separately reserved material to estimate how well the chosen method transfers to new measurements.
 
 ## A real-data example
 
@@ -104,7 +109,7 @@ The diamond marks the selected pipeline. Horizontal bars show ±1 standard error
 
 The KORA FF4 example distributed with `TIGERr` includes 103 targeted metabolites on 29 plates. We compared the supplied measurements with QC alignment. On each plate, four common QCs estimated the offset and a fifth guided selection. Three other QC materials were reserved throughout, giving **87 injections held out from selection**.
 
-Each point represents one metabolite. Points below the dashed line indicate lower dispersion after alignment. Those above it indicate higher dispersion.
+Each point represents one metabolite. Most fall below the dashed line, indicating lower dispersion after alignment. Dispersion increased for **11 of 103 metabolites in QC1, 15 in QC2 and 9 in QC3**.
 
 For each metabolite, we measured dispersion as the unscaled median absolute deviation (MAD) of log2 concentrations across plates. The median MAD across metabolites fell in all three reserved materials. The average of those three medians fell from **0.1050 to 0.0554**. The starting measurements may have undergone prior processing. This example evaluates technical reproducibility only.
 

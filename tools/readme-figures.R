@@ -43,71 +43,135 @@ save_plot <- function(plot, name, height) {
          width = 10, height = height, units = "in", dpi = 220, bg = "white")
 }
 
-# Show injection roles from the plan rather than inferring them from position.
+# The schedule is repeated, but biological groups are randomized within batch.
+# Show one row only after verifying identical positions AND roles.
 injections <- data.frame(
   batch = factor(design$m$batch, labels = paste("Batch", 1:3)),
   order = design$m$order,
   role = factor(result$plan$role, levels = c("sample", "qc", "check", "reserve"))
 )
-stopifnot(all(table(injections$role) == c(120, 33, 9, 6)))
-order_scale <- scale_x_continuous(breaks = c(1, seq(10, 50, 10), 56),
-                                  expand = expansion(add = 1.5))
+positions <- split(seq_len(nrow(injections)), injections$batch)
+positions <- lapply(positions, function(i) i[order(injections$order[i])])
+first <- positions[[1]]
+for (i in positions) {
+  stopifnot(identical(injections$order[i], injections$order[first]),
+            identical(injections$role[i], injections$role[first]))
+}
+stopifnot(all(table(injections$role[first]) == c(40, 11, 3, 2)))
 roles <- c("Biological sample", "Training QC", "Check QC", "Reserved control")
 role_colours <- c(sample = "#A6ADB5", qc = blue, check = rust, reserve = "#79538F")
 role_shapes <- c(sample = 16, qc = 15, check = 17, reserve = 18)
-schedule <- ggplot(injections, aes(order, batch, colour = role, shape = role)) +
-  geom_point(size = 2.8, stroke = 0.7) +
+schedule <- ggplot(injections[first, ], aes(order, 1, colour = role, shape = role)) +
+  geom_point(size = 3.3, stroke = 0.7) +
   scale_colour_manual(values = role_colours, labels = roles) +
   scale_shape_manual(values = role_shapes, labels = roles) +
-  scale_y_discrete(limits = rev(levels(injections$batch))) +
-  order_scale +
-  labs(x = "Injection order within batch", y = NULL) +
+  scale_x_continuous(breaks = c(1, seq(10, 50, 10), 56), expand = expansion(add = 1.5)) +
+  scale_y_continuous(limits = c(0.8, 1.2), breaks = NULL) +
+  labs(x = "Injection order within batch", y = NULL,
+       title = sprintf("56 injections per batch × %d batches", length(positions))) +
   figure_theme +
-  theme(panel.grid.major.y = element_blank(), axis.ticks.y = element_blank())
-save_plot(schedule, "pipeline", 2.9)
+  theme(plot.title = element_text(size = 12.5, hjust = 0.5, margin = margin(b = 7)))
+save_plot(schedule, "pipeline", 2.12)
 
-# Only measured training and check QCs are plotted. Keep one y scale across
-# both rows so a vertical shift after alignment remains visible.
-qc <- injections$role %in% c("qc", "check")
-stages <- c(raw = "Uncorrected", loess_align = "Corrected")
-trajectory <- do.call(rbind, lapply(names(stages), function(id) {
-  data.frame(injections[qc, ],
-             stage = factor(stages[[id]], levels = unname(stages)),
-             intensity = result$fits[[id]]$log["L0003", qc])
+# Reconstruct the robust local linear model for the plotted feature. Unlike
+# geom_smooth(), the fit uses the package's training indices and exact settings.
+feature <- "L0003"
+raw <- result$fits$raw$log[feature, ]
+corrected <- result$fits$loess_align$log[feature, ]
+stages <- c("Uncorrected", "LOESS + alignment")
+curves <- do.call(rbind, lapply(positions, function(i) {
+  train <- i[injections$role[i] == "qc" & is.finite(raw[i])]
+  t <- injections$order[train]
+  v <- raw[train]
+  model <- stats::loess(v ~ t, span = result$plan$span, degree = 1,
+                         family = "symmetric",
+                         control = stats::loess.control(surface = "direct", statistics = "none"))
+  pred <- predict(model, data.frame(t = injections$order[i]))
+  # Verify agreement with the actual LOESS-only fit before displaying the curve.
+  reconstructed <- raw[i] - pred + median(pred[match(train, i)])
+  stopifnot(max(abs(reconstructed - result$fits$loess$log[feature, i])) < 1e-10)
+  data.frame(injections[i, c("order", "batch")], intensity = pred,
+             stage = factor(stages[1], levels = stages))
 }))
+qc <- injections$role %in% c("qc", "check")
+trajectory <- rbind(
+  data.frame(injections[qc, ], stage = stages[1], intensity = raw[qc]),
+  data.frame(injections[qc, ], stage = stages[2], intensity = corrected[qc])
+)
+trajectory$stage <- factor(trajectory$stage, levels = stages)
+ranges <- aggregate(intensity ~ batch + stage, trajectory, function(x) diff(range(x)))
+ranges$label <- sprintf("Range %.2f", ranges$intensity)
+print(ranges)
 drift <- ggplot(trajectory, aes(order, intensity)) +
-  geom_line(colour = "#586D80", linewidth = 0.6) +
-  geom_point(aes(shape = role, colour = role), size = 2.75) +
+  geom_line(linewidth = 0.38, colour = "#A9B1B9") +
+  geom_line(data = curves, aes(linetype = "LOESS fit"), colour = ink, linewidth = 0.9) +
+  geom_point(aes(shape = role, colour = role), size = 2.8) +
+  geom_text(data = ranges, aes(label = label), x = 1, y = 14.66, hjust = 0,
+            colour = ink, size = 3.55, inherit.aes = FALSE) +
   facet_grid(stage ~ batch) +
+  scale_linetype_manual(values = c("LOESS fit" = "solid")) +
   scale_shape_manual(values = role_shapes[c("qc", "check")], labels = roles[2:3]) +
   scale_colour_manual(values = role_colours[c("qc", "check")], labels = roles[2:3]) +
   scale_x_continuous(breaks = c(1, 15, 30, 45, 56)) +
-  scale_y_continuous(breaks = seq(12.5, 14.5, 0.5), limits = c(12.5, 14.5)) +
+  scale_y_continuous(breaks = seq(12.5, 14.5, 0.5), limits = c(12.5, 14.75)) +
   labs(x = "Injection order within batch", y = expression(log[2]~intensity)) +
   figure_theme
-save_plot(drift, "drift", 5.2)
+save_plot(drift, "drift", 6.0)
 
-# The error bars describe variation between batches, not between features.
-scores <- result$scores
+# Compare the reference simulation with a second scenario where the one-SE
+# rule changes the decision. Use the package's shortlist, never rounded labels.
+clean_study <- example_study(707, scenario = "clean", features = 50)
+clean_design <- assess_design(clean_study$x, clean_study$metadata, "linear",
+                              "Simulation without drift or batch offsets")
+clean <- run_suite(clean_design, seed = 31)
+stopifnot(clean$selected == "raw", sum(clean$common) == 50L)
 methods <- c(raw = "Uncorrected", align = "Alignment", linear = "Linear drift",
              loess = "LOESS", loess_align = "LOESS + alignment")
-stopifnot(setequal(scores$id, names(methods)), all(is.finite(scores$se)))
-scores$method <- reorder(methods[scores$id], -scores$qc_error)
-scores$selected <- scores$id == result$selected
-comparison <- ggplot(scores, aes(qc_error, method, colour = selected)) +
-  geom_errorbar(aes(xmin = qc_error - se, xmax = qc_error + se),
-                orientation = "y", width = 0.22, linewidth = 0.65) +
-  geom_point(aes(shape = selected), size = 3.1) +
-  geom_text(aes(x = qc_error + se, label = sprintf("%.4f", qc_error)),
-            nudge_x = 0.007, hjust = 0, size = 4) +
-  scale_colour_manual(values = c("FALSE" = ink, "TRUE" = blue), guide = "none") +
-  scale_shape_manual(values = c("FALSE" = 16, "TRUE" = 18), guide = "none") +
-  scale_x_continuous(limits = c(0.05, 0.27), breaks = seq(0.05, 0.25, 0.05),
-                     expand = expansion(add = 0.003)) +
+panels <- c("Drift and batch offsets", "No drift or batch offsets")
+score_data <- function(fit, heading) {
+  s <- fit$scores
+  stopifnot(setequal(s$id, names(methods)), all(is.finite(s$se)), all(s$selector))
+  best <- which.min(s$qc_error)
+  s$minimum <- s$qc_error[best]
+  s$cutoff <- s$minimum + s$se[best]
+  stopifnot(all(s$shortlist == (s$qc_error <= s$cutoff)))
+  s$choice <- ifelse(s$id == fit$selected, "Selected", "Other candidates")
+  s$scenario <- factor(heading, levels = panels)
+  s
+}
+scores <- rbind(score_data(result, panels[1]), score_data(clean, panels[2]))
+scores$method <- factor(methods[scores$id], levels = rev(methods[c(
+  "loess_align", "align", "loess", "linear", "raw"
+)]))
+# Label the two examples on their own x scales so the narrow band is visible.
+bands <- unique(scores[, c("scenario", "minimum", "cutoff")])
+panel_labels <- setNames(sprintf("%s   (cutoff %.4f)", bands$scenario, bands$cutoff),
+                         as.character(bands$scenario))
+print(bands)
+print(scores[scores$shortlist, c("scenario", "id", "qc_error", "choice")])
+score_colours <- c("Selected" = blue, "Other candidates" = "#464C52")
+score_shapes <- c("Selected" = 18, "Other candidates" = 16)
+comparison <- ggplot(scores, aes(qc_error, method)) +
+  geom_rect(data = bands, aes(xmin = minimum, xmax = cutoff,
+                              ymin = -Inf, ymax = Inf, fill = "Within 1 SE of minimum"),
+            inherit.aes = FALSE) +
+  geom_vline(data = bands, aes(xintercept = cutoff),
+             linetype = "dashed", colour = "#447466", linewidth = 0.5) +
+  geom_errorbar(aes(xmin = qc_error - se, xmax = qc_error + se, colour = choice),
+                orientation = "y", width = 0.2, linewidth = 0.65) +
+  geom_point(aes(shape = choice, colour = choice), size = 3.4) +
+  geom_text(aes(x = qc_error + se, label = sprintf("%.3f", qc_error), colour = choice),
+            hjust = -0.25, size = 3.8, show.legend = FALSE) +
+  facet_wrap(~scenario, scales = "free_x", ncol = 1, labeller = as_labeller(panel_labels)) +
+  scale_fill_manual(values = "#D8EBE5") +
+  scale_colour_manual(values = score_colours, breaks = names(score_colours)) +
+  scale_shape_manual(values = score_shapes, breaks = names(score_shapes)) +
+  scale_x_continuous(breaks = function(limits) pretty(limits, n = 6),
+                     expand = expansion(mult = c(0.07, 0.14))) +
   labs(x = expression(Mean~batch~error~(log[2]~units)), y = NULL) +
   figure_theme +
   theme(panel.grid.major.y = element_blank(), axis.ticks.y = element_blank())
-save_plot(comparison, "scores", 3.35)
+save_plot(comparison, "scores", 6.35)
 
 # KORA FF4. The three reserve materials play no part in fitting or selection.
 if (requireNamespace("TIGERr", quietly = TRUE)) {
@@ -144,6 +208,8 @@ if (requireNamespace("TIGERr", quietly = TRUE)) {
   print(medians)
   print(colMeans(medians[, c("supplied", "aligned")]))
   lower <- with(dispersion, tapply(aligned < supplied, material, sum))
+  higher <- with(dispersion, tapply(aligned > supplied, material, sum))
+  stopifnot(all(higher[materials] == c(11, 15, 9)))
   headers <- setNames(sprintf("%s   (%d of %d lower)", materials,
                               lower[materials], nrow(x)), materials)
   # Identical limits and a unit aspect ratio make the diagonal the line of equality.
