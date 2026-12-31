@@ -6,7 +6,7 @@ Start with a mass spectrometry abundance matrix and an injection table from a me
 
 [![R-CMD-check](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/R-CMD-check.yaml)
 
-**R 4.1+** · **Version 0.3.1** · **GPL-3** · **Local R and Shiny workflows**
+**R 4.1+** · **Version 0.3.2** · **GPL-3** · **Local R and Shiny workflows**
 
 [Workflow](#reference-pipeline) · [Quick start](#quick-start) · [Two files](#bring-your-own-data) · [Methods](#methods-and-implementations) · [Missing values](#missing-values) · [Export](#prepare-and-export)
 
@@ -48,7 +48,7 @@ Use these as starting hypotheses. If a method requires complete input, insert te
 
 ## Quick start
 
-Install the development version from GitHub. The core comparison uses packages shipped with R.
+Install from GitHub. The core comparison uses R and the small dependency `withr` to preserve the random number state. The installation below includes `withr`.
 
 ```r
 install.packages("remotes")  # once
@@ -286,7 +286,7 @@ Open [Actions](https://github.com/DavidGO464/easyOmicsCorrect/actions), choose a
 
 | Workflow | When it runs | What to inspect |
 |---|---|---|
-| [R-CMD-check](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/R-CMD-check.yaml) | Push or pull request to main, or manually | R release on Linux, macOS and Windows, plus development and previous R releases on Linux. Optional dependencies may be absent. |
+| [R-CMD-check](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/R-CMD-check.yaml) | Push or pull request to main, or manually | R release on Linux, macOS and Windows, plus R-devel with `--as-cran` and the previous R release on Linux. Optional dependencies may be absent. |
 | [Integration-tests](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/integration.yaml) | Mondays at 07:27 UTC, after changes to the integration checks, or manually | Open the job summaries for individual methods. An unavailable fit fails the test. The Shiny test exercises the server and the S4 test uses a minimal assay fixture. |
 | [Scientific-validation](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/scientific.yaml) | Changes to R code, package metadata or the validation checks on main, or manually before release | Download the CSV artifact for 25 synthetic studies. Compare reserved QC dispersion and errors in log2 intensities and group effects with the raw baseline. These tests detect regressions on fixed simulations. They do not establish performance on other cohorts. |
 | [Win-builder](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/win-builder.yaml) | Manual submission on main. Workflow edits only rehearse the build. | Choose a Windows R version. Leave **Send this package** unchecked for a build rehearsal. Check it to submit once. The service emails the maintainer in DESCRIPTION. A successful upload alone does not establish that the remote check passed. |

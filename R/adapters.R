@@ -52,6 +52,7 @@ joint_fit <- function(y,d,j,h,components,lambda,cutoff) {
             y <- sva::ComBat(dat=y,batch=batch,mod=mod,par.prior=TRUE,prior.plots=FALSE)
         } else y <- limma::removeBatchEffect(y,batch=batch,design=mod)
     } else if(h=="waveica") {
+        dep("WaveICA")
         a <- WaveICA::WaveICA(t(2^y),batch=as.integer(factor(m$batch)),K=components,t=cutoff,alpha=0)
         y <- suppressWarnings(log2(t(a$data_wave)))
     } else if(h=="eigenms") {

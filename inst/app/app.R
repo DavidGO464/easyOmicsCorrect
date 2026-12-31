@@ -15,7 +15,8 @@ ui <- fluidPage(
  .kpi{background:#e4f4f0;padding:14px;border-radius:8px;font-weight:600}
  .shiny-output-error{color:#a84231} .form-control{box-shadow:none}
  "))),
- h1("easyOmicsCorrect"),p("Corrección de intensidades · Estudio local · Versión de desarrollo 0.3.1"),
+ h1("easyOmicsCorrect"),p(paste("Corrección de intensidades · Estudio local · Versión",
+    as.character(utils::packageVersion("easyOmicsCorrect")))),
  sidebarLayout(sidebarPanel(width=4,
   checkboxInput("demo","Usar el estudio simulado",TRUE),
   conditionalPanel("!input.demo",

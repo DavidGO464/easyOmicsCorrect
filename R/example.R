@@ -1,9 +1,9 @@
 example_study <- function(seed=1001L,scenario="combined",features=300L) {
     stopifnot(features>=10,scenario %in% c("clean","drift","offset","combined","dilution","global","null"))
-    has <- exists(".Random.seed",.GlobalEnv,inherits=FALSE)
-    if(has) old <- get(".Random.seed",.GlobalEnv)
-    on.exit(if(has) assign(".Random.seed",old,.GlobalEnv) else rm(".Random.seed",envir=.GlobalEnv))
-    set.seed(seed)
+    withr::with_seed(seed, simulate_study(scenario, features))
+}
+
+simulate_study <- function(scenario, features) {
     m <- do.call(rbind,lapply(1:3,function(b){
         t <- 1:56; q <- round(seq(1,56,length.out=16))
         g <- rep(NA_character_,56); g[-q] <- sample(rep(c("A","B"),each=20))

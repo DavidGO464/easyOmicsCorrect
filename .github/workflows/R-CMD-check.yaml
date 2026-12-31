@@ -42,11 +42,11 @@ jobs:
       - name: Install core check and vignette dependencies
         shell: Rscript {0}
         run: |
-          deps <- c("knitr", "rmarkdown", "rcmdcheck")
+          deps <- c("withr", "knitr", "rmarkdown", "rcmdcheck")
           install.packages(deps, Ncpus = 2L)
           missing <- deps[!vapply(deps, requireNamespace, logical(1), quietly = TRUE)]
           if (length(missing)) stop("Missing check dependencies: ", paste(missing, collapse = ", "))
       - uses: r-lib/actions/check-r-package@v2
         with:
-          args: 'c("--no-manual")'
+          args: ${{ matrix.r == 'devel' && 'c("--as-cran", "--no-manual")' || 'c("--no-manual")' }}
           error-on: '"warning"'

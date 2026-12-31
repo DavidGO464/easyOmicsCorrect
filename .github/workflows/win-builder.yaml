@@ -39,7 +39,7 @@ jobs:
           use-public-rspm: true
       - name: Install build tools
         shell: Rscript {0}
-        run: install.packages(c("devtools", "knitr", "rmarkdown", "xml2", "httr2"))
+        run: install.packages(c("withr", "devtools", "knitr", "rmarkdown", "xml2", "httr2"))
       - name: Verify the build or submit once
         shell: Rscript {0}
         env:

@@ -5,3 +5,4 @@
 ^CITATION\.cff$
 ^CONTRIBUTING\.md$
 ^LICENSE\.md$
+^cran-comments[.]md$

@@ -1,19 +1,25 @@
 Package: easyOmicsCorrect
 Type: Package
 Title: Compare Quality Control Based Corrections for Mass Spectrometry
-Version: 0.3.1
+Version: 0.3.2
 Authors@R: person("David", "Guardamino Ojeda", role=c("aut", "cre"),
     email="david.guardamino@gmail.com")
-Description: Construct, compare and document quality control based workflows
-    for drift, batch alignment and sample normalization. Includes deterministic
-    splitting, shared support, uncertainty and an explicit abstention option.
-    Optional wavelet methods use the R packages available from
-    <https://github.com/dengkuistat/WaveICA> and
+Description: Compare workflows for instrument drift correction, batch
+    alignment and sample normalization in mass spectrometry studies.
+    Evaluate technical reproducibility on held-out quality control samples
+    using a common set of features and report when evidence is insufficient
+    to recommend a workflow. Methods include quality control based smoothing
+    as described by Dunn et al. (2011) <doi:10.1038/nprot.2011.335>,
+    probabilistic quotient normalization by Dieterle et al. (2006)
+    <doi:10.1021/ac051632c> and optional batch adjustment with 'ComBat'
+    by Johnson et al. (2007) <doi:10.1093/biostatistics/kxj037>.
+    Optional wavelet analyses use 'WaveICA' from
+    <https://github.com/dengkuistat/WaveICA> or 'WaveICA2.0' from
     <https://github.com/dengkuistat/WaveICA_2.0>.
 License: GPL-3
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
-Imports: methods, graphics, grDevices, stats, utils, tools
+Imports: methods, graphics, grDevices, stats, utils, tools, withr (>= 2.5.0)
 Suggests: SummarizedExperiment, S4Vectors, missForest (>= 1.6.1), imputeLCMD, WaveICA2.0, JADE, corpcor,
     randomForest, TIGERr, WaveICA, ProteoMM, limma, sva, norm, mice,
     readxl, lme4, shiny, pbapply, knitr, rmarkdown

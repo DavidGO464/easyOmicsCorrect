@@ -34,6 +34,7 @@ wave_plan <- function(d,policy,methods,k,components,cutoff) {
     list(menu=menu,masks=masks,order_col=order_col,k=k,components=components,cutoff=cutoff)
 }
 wave_fit <- function(plan,method) {
+    dep("WaveICA2.0")
     w <- plan$wave; d <- plan$design
     use <- w$masks[[method]]
     b <- which(d$m$type=="sample")

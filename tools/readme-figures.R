@@ -1,7 +1,7 @@
-# Run from the repository root after installing easyOmicsCorrect 0.3.1.
+# Run from the repository root after installing easyOmicsCorrect 0.3.2.
 # The optional third figure uses the FF4_qc example distributed with TIGERr.
 library(easyOmicsCorrect)
-stopifnot(packageVersion("easyOmicsCorrect") == "0.3.1")
+stopifnot(packageVersion("easyOmicsCorrect") == "0.3.2")
 s <- example_study(707, scenario = "combined", features = 50)
 d <- assess_design(s$x, s$metadata, "linear", "Uncorrected simulation")
 r <- run_suite(d, seed = 31)

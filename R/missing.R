@@ -49,12 +49,7 @@ assess_missingness <- function(design,max_missing=.20,rule=c("overall","each_gro
 }
 with_seed <- function(seed,expr) {
     stopifnot(scalar_num(seed,0,2147483646,TRUE))
-    has <- exists(".Random.seed",.GlobalEnv,inherits=FALSE)
-    if(has) old <- get(".Random.seed",.GlobalEnv)
-    on.exit(if(has) assign(".Random.seed",old,.GlobalEnv) else
-        if(exists(".Random.seed",.GlobalEnv,inherits=FALSE)) rm(".Random.seed",envir=.GlobalEnv))
-    set.seed(seed)
-    force(expr)
+    withr::with_seed(seed, force(expr))
 }
 # Variant of feature-neighbour imputation, using the detected-value
 # likelihood conditional on a feature-specific lower truncation point.

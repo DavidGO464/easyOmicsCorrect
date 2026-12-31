@@ -20,7 +20,7 @@ pinned <- c(tiger = "cran/TIGERr@6b3c561e83148f1857056b795dd7b95861034737",
 get_deps <- function(x) unique(unlist(x[intersect(ids, names(x))], use.names = FALSE))
 b <- get_deps(bioc)
 refs <- get_deps(pinned)
-p <- c(get_deps(cran), if (length(b)) "BiocManager", if (length(refs)) "remotes")
+p <- c("withr", get_deps(cran), if (length(b)) "BiocManager", if (length(refs)) "remotes")
 if (length(p)) install.packages(p)
 if (length(b)) BiocManager::install(b, ask = FALSE, update = FALSE)
 for (ref in refs) remotes::install_github(ref, dependencies = FALSE, upgrade = "never",
