@@ -12,15 +12,21 @@ Start with a mass spectrometry abundance matrix and an injection table from a me
 
 ## Reference pipeline
 
-![Reference pipeline with seven stages from input audit to analysis copies](man/figures/pipeline.png)
+For a study with repeated pooled QCs, start by comparing **uncorrected data, drift correction alone, alignment alone and drift followed by alignment**. Each candidate starts from the same input matrix.
 
-For a study with repeated pooled QCs, start by comparing **uncorrected data, drift correction alone, alignment alone and drift followed by alignment**. Add sample normalization only if differences in dilution or loading are plausible. Each candidate starts from the same input matrix.
+![Simulated injection order in three batches. Each batch contains 40 biological samples, 11 training QCs, three check QCs and two reserved controls.](man/figures/pipeline.png)
 
-- **Drift** asks whether repeated injections of the same material change with acquisition order within a run.
-- **Alignment** asks whether the same reference material has a different baseline in another batch.
-- **Normalization** asks whether many signals in one injection share a multiplicative shift. A true biological shift can look similar.
+*Injection order in the [quick start](#quick-start) simulation. Each point represents one injection. The split between training and check QCs is determined before fitting.*
 
-The sequence describes the operations within a candidate. The software compares candidates before recommending one. A log2 transformation changes scale. It does not correct drift, batch effects or dilution by itself.
+1. **Import and audit.** Match the abundance matrix (features × samples, including QCs) to metadata by injection ID. Check the scale, missing values and potential confounding.
+2. **Assign QC roles.** Use training QCs to fit corrections and check QCs to compare candidates. Set reserved controls aside for independent evaluation.
+3. **Correct drift when supported.** Use linear regression or LOESS to model how each feature changes with injection order within a batch.
+4. **Align batches when supported.** Use the same QC pool across batches to estimate shifts in feature medians. When combining both corrections, correct drift first.
+5. **Test normalization if dilution or loading varies.** Compare with and without PQN, median or TIC normalization. A true biological shift can look similar to dilution.
+6. **Compare pipelines.** Include the uncorrected baseline. The selector can choose a correction, retain the baseline or abstain when evidence is insufficient.
+7. **Prepare and export.** Preserve the master matrix. Transform and scale a separate copy as needed for downstream analysis.
+
+If a method requires complete input, temporarily impute eligible biological values only. Never impute QCs. A log2 transformation changes scale. It does not correct drift, batch effects or dilution by itself.
 
 ## Choose a path from your metadata
 
@@ -82,23 +88,25 @@ This example contains 120 biological injections, 33 training QCs, nine check QCs
 
 ## What changed in the simulation?
 
-![QC trajectories for L0003 before and after drift correction and alignment](man/figures/drift.png)
+![QC trajectories for simulated feature L0003 before and after LOESS and batch alignment, with one column per batch on a common log2 scale.](man/figures/drift.png)
 
-For feature L0003, a dip early in each batch is still visible after correction. The batch baselines are closer together. Lines connect measured QCs in acquisition order. The score below uses **all 50 shared features**.
+For feature L0003, a dip early in each batch is still visible after LOESS and alignment. The batch baselines are closer together. Lines connect measured QCs in acquisition order. The score below uses **all 50 shared features**.
 
 ### Compare the five pipelines
 
-![Five candidate pipelines ranked by check QC error with standard error bars](man/figures/scores.png)
+![Mean check QC error by pipeline. LOESS followed by alignment has the lowest error, 0.0906 log2 units, compared with 0.2169 for uncorrected data.](man/figures/scores.png)
 
-Mean batch error fell from **0.2169 to 0.0906** log2 units in this simulation. These checks informed selection. Use separately reserved material to estimate how well a chosen method transfers to new measurements.
+The diamond marks the selected pipeline. Horizontal bars show ±1 standard error across the three batches. Mean batch error fell from **0.2169 to 0.0906** log2 units in this simulation. These checks informed selection. Use separately reserved material to estimate how well a chosen method transfers to new measurements.
 
 ## A real-data example
 
-![KORA FF4 reserved QC dispersion before and after QC alignment](man/figures/kora.png)
+![KORA FF4 dispersion before and after alignment. Dispersion decreased for 92 of 103 metabolites in QC1, 88 in QC2 and 94 in QC3.](man/figures/kora.png)
 
 The KORA FF4 example distributed with `TIGERr` includes 103 targeted metabolites on 29 plates. We compared the supplied measurements with QC alignment. On each plate, four common QCs estimated the offset and a fifth guided selection. Three other QC materials were reserved throughout, giving **87 injections held out from selection**.
 
-Alignment reduced dispersion in each reserved material. The average across the three materials went from **0.1050 to 0.0554**. For each material, we calculated the unscaled median absolute deviation (MAD) across plates for each log2 metabolite concentration, then took the median across metabolites. The starting measurements may have undergone prior processing. This example evaluates technical reproducibility only.
+Each point represents one metabolite. Points below the dashed line indicate lower dispersion after alignment. Those above it indicate higher dispersion.
+
+For each metabolite, we measured dispersion as the unscaled median absolute deviation (MAD) of log2 concentrations across plates. The median MAD across metabolites fell in all three reserved materials. The average of those three medians fell from **0.1050 to 0.0554**. The starting measurements may have undergone prior processing. This example evaluates technical reproducibility only.
 
 Data from Han et al. (2022), [TIGER](https://doi.org/10.1093/bib/bbab535), `TIGERr` 1.0.0, `FF4_qc`. The [figure script](tools/readme-figures.R) uses the lower-level QC-only interface for this experiment.
 
@@ -296,7 +304,7 @@ if (!is.na(comparison$selected)) {
 
 The original assay and annotations are preserved. The new assay marks unsupported features and excluded samples as missing. Inspect its support flags and masks in experiment metadata before analysis. The [integration test](.github/scripts/lipid-bridge.R) constructs an example with each provider and checks missing controls, imputation and re-import.
 
-Read the guides on [two-table input](vignettes/two-tables.Rmd) and [QC and missingness](vignettes/qc-and-missingness.Rmd). To regenerate the figures, run `Rscript tools/readme-figures.R` from the source root after installation. The KORA panel requires `TIGERr`.
+Read the guides on [two-table input](vignettes/two-tables.Rmd) and [QC and missingness](vignettes/qc-and-missingness.Rmd). To regenerate the figures, run `Rscript tools/readme-figures.R` from the source root after installation. The figure script uses `ggplot2` (3.4.0 or later). The KORA panel also requires `TIGERr`.
 
 **Author and maintainer** · David Guardamino Ojeda · GPL-3 · Cite the software with `citation("easyOmicsCorrect")` and credit the original methods you use.
 
