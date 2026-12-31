@@ -1,4 +1,4 @@
-## First submission of easyOmicsCorrect 0.3.2
+## First submission of easyOmicsCorrect 0.3.3
 
 The package compares mass spectrometry preprocessing workflows using held-out
 quality controls. It can abstain when a technical comparison lacks support.
@@ -29,17 +29,16 @@ packages may report a NOTE about unavailable suggested packages.
   with oldrel-1 passed without the PDF manual. Linux R-devel with
   --as-cran --no-manual and online incoming checks reported 0 errors,
   0 warnings and 1 NOTE.
-* Win-builder on Windows Server 2022, R-devel r91164, reported 0 errors,
-  0 warnings and 1 NOTE. Tests, examples, vignettes and both manuals passed.
-  Only help-page line wrapping changed in the package after this check.
-  The final archive was checked locally and its source was checked in CI.
-* Separate integration jobs passed 32 checks, including both upstream
-  wavelet packages. The simulated regression suite passed 25 studies and
-  checked that a design without measured controls yields no automatic choice.
+* Separate integration jobs passed 34 checks, including both upstream
+  wavelet implementations and assay round trips with easyLipidomics
+  and lipidr in isolated R sessions.
+* The simulated regression suite passed 25 studies and checked that
+  a design without measured controls yields no automatic choice.
+* Local comparisons with version 0.3.2 reproduced all 27 test matrices
+  and all 27 exported function signatures. The workflow comparisons
+  excluded wall-clock timing.
 
 ## Incoming feasibility NOTE
 
 This is a new submission. The two optional GitHub dependencies reported
-by both R-devel checks are explained above. The additional spelling flags
-from win-builder refer to the cited author's surname Dieterle, the Latin
-citation abbreviation "et al." and the analytical term "mass spectrometry".
+by Linux R-devel are explained above.
