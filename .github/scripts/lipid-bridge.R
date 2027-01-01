@@ -76,3 +76,8 @@ stopifnot(
   isTRUE(mcols(assays(filled))$logged[2])
 )
 cat(provider, "round trip PASS\n")
+
+if (provider == "lipidr") {
+  example("from_lipidomics", package = "easyOmicsCorrect", character.only = TRUE)
+  example("to_lipidomics", package = "easyOmicsCorrect", character.only = TRUE)
+}

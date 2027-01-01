@@ -31,11 +31,30 @@ method, roles, support, masks, factors and settings.}
 \code{\link{eoc_lipidomics}}
 }
 \examples{
-\dontrun{
-# experiment is a summarized LipidomicsExperiment with these colData fields.
-d <- from_lipidomics(experiment, sample_type = "type", qc_values = "qc",
-                     batch = "batch", injection_order = "order", pool = "pool")
-r <- run_suite(d, methods = "align")
-if (!is.na(r$selected)) corrected <- to_lipidomics(r, experiment)
+# Use one provider per R session.
+if (!("easyLipidomics" \%in\% loadedNamespaces()) &&
+    requireNamespace("lipidr", quietly = TRUE) &&
+    requireNamespace("SummarizedExperiment", quietly = TRUE) &&
+    requireNamespace("S4Vectors", quietly = TRUE)) {
+  s <- example_study(40921, "dilution", 40)
+  m <- s$metadata
+  rownames(s$x) <- paste0(rep(c("PC", "PE"), each = 20), " ",
+                          rep(30:39, 4), ":", rep(1:2, each = 10, times = 2))
+  obj <- lipidr::as_lipidomics_experiment(s$x, logged = FALSE,
+                                         normalized = FALSE)
+  SummarizedExperiment::colData(obj) <- S4Vectors::DataFrame(m, row.names = m$id)
+  d <- from_lipidomics(obj, sample_type = "type", qc_values = "qc",
+                       reserve_values = "reserve", pool = "pool",
+                       batch = "batch", injection_order = "order",
+                       group = "group", dilution = TRUE)
+  fit <- run_suite(d, methods = "align", bootstrap = 0L)
+  out <- to_lipidomics(fit, obj, id = "align",
+                       reason = "Illustrate a prespecified batch alignment")
+  stopifnot(identical(SummarizedExperiment::assay(obj, "Area"),
+                      SummarizedExperiment::assay(out, "Area")),
+            identical(SummarizedExperiment::colData(obj),
+                      SummarizedExperiment::colData(out)),
+            identical(SummarizedExperiment::assay(out, "Area_corrected"),
+                      fit$fits$align$x))
 }
 }

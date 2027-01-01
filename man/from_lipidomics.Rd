@@ -45,10 +45,22 @@ verification.}
 \code{\link{eoc_lipidomics}}
 }
 \examples{
-\dontrun{
-# experiment is a summarized LipidomicsExperiment with these colData fields.
-d <- from_lipidomics(experiment, sample_type = "type", qc_values = "qc",
-                     batch = "batch", injection_order = "order", pool = "pool")
-assess_dataset(d)$roles
+# Use one provider per R session.
+if (!("easyLipidomics" \%in\% loadedNamespaces()) &&
+    requireNamespace("lipidr", quietly = TRUE) &&
+    requireNamespace("SummarizedExperiment", quietly = TRUE) &&
+    requireNamespace("S4Vectors", quietly = TRUE)) {
+  s <- example_study(40921, "dilution", 40)
+  m <- s$metadata
+  rownames(s$x) <- paste0(rep(c("PC", "PE"), each = 20), " ",
+                          rep(30:39, 4), ":", rep(1:2, each = 10, times = 2))
+  obj <- lipidr::as_lipidomics_experiment(s$x, logged = FALSE,
+                                         normalized = FALSE)
+  SummarizedExperiment::colData(obj) <- S4Vectors::DataFrame(m, row.names = m$id)
+  d <- from_lipidomics(obj, sample_type = "type", qc_values = "qc",
+                       reserve_values = "reserve", pool = "pool",
+                       batch = "batch", injection_order = "order",
+                       group = "group", dilution = TRUE)
+  assess_dataset(d)$roles
 }
 }

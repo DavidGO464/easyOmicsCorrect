@@ -23,6 +23,7 @@ Imports: methods, graphics, grDevices, stats, utils, tools, withr (>= 2.5.0)
 Suggests: SummarizedExperiment, S4Vectors, missForest (>= 1.6.1), imputeLCMD, WaveICA2.0, JADE, corpcor,
     randomForest, TIGERr, WaveICA, ProteoMM, limma, sva, norm, mice,
     readxl, lme4, shiny, pbapply, knitr, rmarkdown
+Enhances: lipidr
 VignetteBuilder: knitr
 URL: https://github.com/DavidGO464/easyOmicsCorrect
 BugReports: https://github.com/DavidGO464/easyOmicsCorrect/issues
