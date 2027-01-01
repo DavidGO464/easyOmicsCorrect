@@ -21,6 +21,12 @@ packages may report a NOTE about unavailable suggested packages.
 
 ## Checks
 
+* Win-builder, Windows R-devel r91164, revision aae9cdf, reported 0 errors,
+  0 warnings and 1 incoming feasibility NOTE. All six test scripts,
+  examples, rebuilt vignettes and PDF and HTML manuals passed. WaveICA
+  and WaveICA2.0 were unavailable on that builder. Separate integration
+  jobs exercised both methods and both lipidomics help examples.
+
 * Debian GNU/Linux 13, R 4.5.0, R CMD check --as-cran with all suggested
   packages installed, including PDF and HTML manuals and rebuilt vignettes.
   The result was 0 errors, 0 warnings and 0 notes. The local host could not
@@ -41,4 +47,6 @@ packages may report a NOTE about unavailable suggested packages.
 ## Incoming feasibility NOTE
 
 This is a new submission. The two optional GitHub dependencies reported
-by Linux R-devel are explained above.
+by Linux and Windows R-devel are explained above. Dieterle is an author
+surname, "et al." appears in the references and "spectrometry" is a
+technical term.
