@@ -1,3 +1,19 @@
+wave_issues <- function(design, components = 2L) {
+  m <- design$m
+  time <- if ("global_order" %in% names(m)) m$global_order else m$order
+  time <- time[m$type == "sample"]
+  issues <- character()
+  if (any(c("batch", "drift") %in% design$prior))
+    issues <- c(issues, "prior correction declared; review original matrix")
+  if (identical(design$confounding, "aliased"))
+    issues <- c(issues, "group and batch confounded")
+  if (!is.numeric(time) || any(!is.finite(time)) || anyDuplicated(time))
+    issues <- c(issues, "need unique numeric global_order across biological samples")
+  if (length(time) < max(12, components + 2))
+    issues <- c(issues, "too few biological injections")
+  issues
+}
+
 wave_plan <- function(design, policy, methods, k, components, cutoff) {
   if (is.null(methods)) {
     return(NULL)
@@ -16,17 +32,7 @@ wave_plan <- function(design, policy, methods, k, components, cutoff) {
   } else {
     "order"
   }
-  time <- design$m[[order_col]][biological]
-  reasons <- character()
-  if (!is.numeric(time) || any(!is.finite(time)) || anyDuplicated(time)) {
-    reasons <- c(
-      reasons,
-      "need unique numeric global_order across biological samples"
-    )
-  }
-  if (length(biological) < max(12, components + 2)) {
-    reasons <- c(reasons, "too few biological injections")
-  }
+  reasons <- wave_issues(design, components)
   f <- policy$features
   masks <- lapply(unique(methods), function(method) {
     use <- f$screen & f$can_impute
@@ -95,6 +101,10 @@ wave_plan <- function(design, policy, methods, k, components, cutoff) {
 }
 
 wave_fit <- function(plan, method) {
+  issues <- wave_issues(plan$design, plan$wave$components)
+  if (length(issues)) stop(paste(issues, collapse = " / "))
+  if (!any(plan$wave$menu$method == method & plan$wave$menu$eligible))
+    stop("Unplanned or ineligible WaveICA2.0 workflow")
   dep("WaveICA2.0")
   wave <- plan$wave
   design <- plan$design

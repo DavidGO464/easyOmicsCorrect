@@ -1,7 +1,8 @@
 \name{plan_pipelines}
 \alias{plan_pipelines}
 \title{Plan a comparison using fixed pipeline IDs}
-\description{Assign control roles before fitting. P0 retains the input, P1 aligns batches,
+\description{Wavelet analyses require a unique global order and at least 12 biological samples. Prior batch or drift correction and group-batch aliasing prevent fitting.
+Assign control roles before fitting. P0 retains the input, P1 aligns batches,
 P2 fits robust LOESS, P3 combines P2 and P1, P4 adds PQN to P3 and P5 combines
 linear drift correction and alignment.}
 \usage{

@@ -30,9 +30,9 @@ flags <- function(design, key) {
   z
 }
 
-bio_design <- function(design) {
+bio_design <- function(design, diagnostics = FALSE) {
   metadata <- design$m[design$m$type == "sample", , drop = FALSE]
-  z <- metadata[, design$covariates, drop = FALSE]
+  z <- droplevels(metadata[, design$covariates, drop = FALSE])
   if (anyNA(metadata$group) && !all(is.na(metadata$group))) {
     stop("Incomplete group annotation")
   }
@@ -51,6 +51,10 @@ bio_design <- function(design) {
     a,
     stats::model.matrix(~ factor(batch), metadata)[, -1, drop = FALSE]
   )
+  if (diagnostics) {
+    rank <- qr(full)$rank
+    return(list(rank = rank, columns = ncol(full), residual_df = nrow(full) - rank))
+  }
   if (qr(full)$rank < ncol(full) || nrow(full) <= ncol(full)) {
     stop("Aliased terms or no residual degrees of freedom")
   }
@@ -86,11 +90,6 @@ available_methods <- function(design, seed = 31L) {
     waveica2 = "WaveICA2.0",
     eigenms = "ProteoMM"
   )
-  time <- if ("global_order" %in% names(metadata)) {
-    metadata$global_order[biological]
-  } else {
-    metadata$order[biological]
-  }
   batch <- design$known &&
     length(unique(metadata$batch[biological])) > 1L &&
     min(table(metadata$batch[biological])) >= 2
@@ -157,12 +156,8 @@ available_methods <- function(design, seed = 31L) {
         )
       }
     }
-    if (
-      method %in%
-        c("waveica", "waveica2") &&
-        (sum(biological) < 12 || any(!is.finite(time)) || anyDuplicated(time))
-    ) {
-      issues <- c(issues, "require a unique global sequence and >=12 samples")
+    if (method %in% c("waveica", "waveica2")) {
+      issues <- c(issues, wave_issues(design))
     }
     if (
       method == "eigenms" &&
@@ -187,14 +182,14 @@ available_methods <- function(design, seed = 31L) {
         "normalization" %in% design$prior) ||
         (method %in%
           c(qc_engines, ext_engines) &&
-          method != "nomis" &&
+          !method %in% c("nomis", "waveica", "waveica2") &&
           any(c("batch", "drift") %in% design$prior))
     ) {
       issues <- c(issues, "prior correction declared; review original matrix")
     }
     if (
       method %in%
-        c("eigenms", "waveica", "waveica2", "ruv_random") &&
+        c("eigenms", "ruv_random") &&
         design$confounding == "aliased"
     ) {
       issues <- c(issues, "group and batch confounded")

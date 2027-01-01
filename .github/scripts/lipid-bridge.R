@@ -81,3 +81,15 @@ if (provider == "lipidr") {
   example("from_lipidomics", package = "easyOmicsCorrect", character.only = TRUE)
   example("to_lipidomics", package = "easyOmicsCorrect", character.only = TRUE)
 }
+
+colData(obj)$site <- factor(rep(c("01", "02", "03"), length.out = ncol(obj)))
+typed <- from_lipidomics(obj, sample_type = "type", qc_values = "qc",
+                         reserve_values = "reserve", batch = "batch",
+                         pool = "pool", injection_order = "order",
+                         covariates = "site", covariate_types = c(site = "factor"))
+stopifnot(identical(levels(typed$m$site), c("01", "02", "03")))
+if (provider == "easyLipidomics") {
+  stopifnot(packageVersion(provider) == "1.9.2")
+  err <- tryCatch(validate_mva(out, "group", measure = "Area_corrected"), error = identity)
+  stopifnot(inherits(err, "error"), grepl("easyOmicsCorrect", conditionMessage(err)))
+}

@@ -19,7 +19,8 @@ import_omics(abundance, metadata, sample_id, scale,
     zeros = "error", dilution = FALSE,
     history = "Unspecified processing",
     prior = character(),
-    single_run = FALSE)
+    single_run = FALSE,
+    covariate_types = NULL, covariate_levels = NULL)
 }
 \arguments{
 \item{abundance, metadata}{Numeric named feature matrix and metadata data frame,
@@ -39,6 +40,15 @@ standard and negative fields to mark reference compounds.}
 \item{zeros}{error or missing for zeros on the linear scale.}
 \item{dilution}{Confirm the assumption for quotient, median or total normalization.}
 \item{history}{Free text describing upstream processing.}
+\item{covariate_types}{Named character vector for selected covariates.
+Use \code{"factor"} for nominal codes, \code{"numeric"} for a linear term,
+or \code{"ordered"} for an ordered factor using R contrasts. Unspecified
+R numeric columns and factors retain their types. Text columns, including
+file inputs, default to factors. Declare continuous file columns explicitly.
+Inspect \code{\link{assess_dataset}} before fitting ComBat or limma.}
+\item{covariate_levels}{Named list of character vectors of allowed levels.
+Provide low to high levels for ordered data unless already defined by a
+factor. Declare the corresponding type explicitly.}
 \item{prior}{Character vector of completed steps from drift, batch, normalization and
 imputation.}
 }

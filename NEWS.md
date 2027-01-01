@@ -1,3 +1,15 @@
+# easyOmicsCorrect 0.3.4
+
+* Preserve R factors, ordered factors and numeric covariates. File columns
+  default to categories. Declare continuous columns in `covariate_types`.
+  Review levels, rank and residual degrees of freedom before batch fitting.
+* Apply the same prior correction and group-batch confounding checks to
+  wavelet methods during planning and fitting.
+* Keep the full biological matrix and export complementary row subsets,
+  support counts and a guide. Inspect types and coverage in English or
+  Spanish in Shiny.
+* Exercise the easyLipidomics 1.9.2 assay history guard in integration tests.
+
 # easyOmicsCorrect 0.3.3
 
 * Separate workflow planning, fitting, support checks, scoring and selection.

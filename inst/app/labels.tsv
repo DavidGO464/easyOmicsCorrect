@@ -184,3 +184,13 @@ combined_help|LOESS + ComBat and LOESS + limma remove within-batch drift first a
 impute_help|Temporary imputation is limited to eligible biological cells. The original missing values are restored after correction. Final imputation is a separate export choice.|La imputación temporal solo afecta celdas biológicas elegibles. Los valores faltantes se restauran tras la corrección. La imputación final se elige por separado al exportar.
 pqn|PQN|PQN
 tic|TIC|TIC
+cov_hint|Check each covariate type. Codes such as 01 are categories by default. Choose numeric for continuous measurements.|Comprueba cada tipo. Los códigos como 01 son categorías por defecto. Elige numérica para mediciones continuas.
+cov_levels|Ordered levels, lowest to highest, one per line|Niveles de menor a mayor, uno por línea
+factor|Categorical|Categórica
+numeric|Numeric|Numérica
+ordered|Ordered|Ordinal
+cov_rank|Rank %d/%d, residual df %d|Rango %d/%d, grados de libertad residuales %d
+coverage_notice|%d of %d supported (%.1f%%). Unsupported rows kept unchanged in master file: %d. Support does not imply improvement.|%d de %d con soporte (%.1f%%). Filas sin soporte conservadas sin cambios en la matriz maestra: %d. El soporte no garantiza una mejora.
+supported_csv|Supported rows CSV|Filas con soporte CSV
+unsupported_csv|Unsupported rows CSV|Filas sin soporte CSV
+coverage_csv|Coverage summary CSV|Resumen de cobertura CSV

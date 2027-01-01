@@ -97,7 +97,9 @@ import_omics <- function(
   dilution = FALSE,
   history = "Unspecified processing",
   prior = character(),
-  single_run = FALSE
+  single_run = FALSE,
+  covariate_types = NULL,
+  covariate_levels = NULL
 ) {
   stopifnot(
     scale %in% c("linear", "log2", "log10"),
@@ -209,9 +211,8 @@ import_omics <- function(
   ) {
     stop("Conflicting covariate names")
   }
-  for (k in covariates) {
-    m[[k]] <- utils::type.convert(field(k), as.is = TRUE)
-  }
+  protected <- map_covariates(md, covariates, covariate_types, covariate_levels)
+  for (k in covariates) m[[k]] <- protected[[k]]
   take <- roles != "exclude"
   x <- x[, !colnames(x) %in% ids[!take], drop = FALSE]
   if (scale == "linear" && zeros == "missing") {
@@ -251,7 +252,12 @@ import_omics <- function(
   d$excluded <- ids[!take]
   d$prior <- prior
   d$covariates <- covariates
+  d$covariate_types <- vapply(protected, function(x) {
+    if (is.ordered(x)) "ordered" else if (is.factor(x)) "factor" else "numeric"
+  }, character(1))
   d$mapping <- list(
+    covariate_types = d$covariate_types,
+    covariate_levels = lapply(protected, levels),
     sample_id = sample_id,
     sample_type = sample_type,
     batch = batch,
@@ -303,6 +309,8 @@ assess_dataset <- function(
   list(
     dim = dim(design$x),
     roles = table(design$m$type),
+    covariates = covariate_report(design),
+    batch_model = batch_diagnostics(design),
     confounding = design$confounding,
     batches = design$counts,
     shared_pool = design$bridge,

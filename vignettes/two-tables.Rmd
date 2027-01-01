@@ -33,6 +33,29 @@ unlink(c(a, m))
 
 Declare the input scale explicitly. For positive linear abundances, set `zeros = "missing"` only if the acquisition procedure uses zero for non-detection. A zero on log2 scale can represent intensity one. Record prior operations with `prior`. The history field is descriptive.
 
+### Protect biological covariates
+
+A center coded `01`, `02`, `03` needs two contrasts with an intercept. A continuous age needs one slope. R numeric columns and factors keep their types. File columns arrive as text and default to categories. **When upgrading, declare continuous file columns explicitly.** A warning flags numeric-looking text when its type is unspecified.
+
+```{r}
+study <- example_study(707, features = 20)
+md <- study$metadata
+i <- seq_len(nrow(md))
+md$center <- rep(c("01", "02", "03"), length.out = nrow(md))
+md$age <- 30 + i %% 37
+md$grade <- ifelse(i %% 5 == 0, "II", "I")
+typed <- import_omics(study$x, md, "id", "linear", sample_type = "type",
+  qc_values = "qc", reserve_values = "reserve", batch = "batch", group = "group",
+  covariates = c("center", "age", "grade"),
+  covariate_types = c(center = "factor", age = "numeric", grade = "ordered"),
+  covariate_levels = list(grade = c("I", "II")))
+audit <- assess_dataset(typed)
+audit$covariates
+audit$batch_model
+```
+
+Ordered factors use R contrasts. Review the levels and rank before fitting ComBat or limma. In Shiny, select a type for each covariate and enter ordinal levels from lowest to highest, one per line.
+
 ## Match methods to the experiment
 
 | Verified information | Decision |

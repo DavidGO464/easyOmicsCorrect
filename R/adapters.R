@@ -118,6 +118,8 @@ joint_fit <- function(y, design, columns, method, components, lambda, cutoff) {
       y <- limma::removeBatchEffect(y, batch = batch, design = model_matrix)
     }
   } else if (method == "waveica") {
+    issues <- wave_issues(design, components)
+    if (length(issues)) stop(paste(issues, collapse = " / "))
     dep("WaveICA")
     a <- WaveICA::WaveICA(
       t(2^y),

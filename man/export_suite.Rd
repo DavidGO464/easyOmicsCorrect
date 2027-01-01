@@ -13,6 +13,14 @@ export_suite(result, path, id = NULL, reason = NULL)
 \item{id}{Fitted method ID. NULL uses the automatic choice.}
 \item{reason}{Nonempty explanation required when id is supplied.}
 }
+\details{\file{biological.csv} contains all biological rows on the working
+scale. \file{biological_supported.csv} and \file{biological_unsupported.csv}
+partition it by the fitted support flag in \file{features.csv}. Unsupported
+rows retain original measurements. A reference fit performs no correction.
+Support does not guarantee improvement. See \file{correction_summary.csv}
+for counts and coverage as a fraction, and \file{README_EXPORT.txt} for
+interpretation. For mapped covariates, \file{covariates.csv} and
+\file{batch_model.csv} describe the proposed model.}
 \value{The chosen character ID, invisibly. Supply an explicit ID and reason when the
 suite abstains.}
 \seealso{

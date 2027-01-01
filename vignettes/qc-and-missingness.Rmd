@@ -68,3 +68,9 @@ z0$menu[,c("id","state","reason")]
 
 Assess technical suitability independently of differential abundance or enrichment. Choosing a pipeline because a downstream result passes a significance threshold can bias inference.
 
+
+## Interpret exported rows
+
+The master file `biological.csv` keeps unsupported rows unchanged. Use `biological_supported.csv` to restrict analysis to rows supported by the selected fit. Review `biological_unsupported.csv` and the reasons in `features.csv` before excluding features. Both subsets preserve biological sample order. Support indicates technical applicability. Even a supported row can contain missing values, and a raw reference remains uncorrected.
+
+Check `correction_summary.csv` for counts and the coverage fraction. Read `README_EXPORT.txt` for scale and interpretation. With covariates, `covariates.csv` and `batch_model.csv` describe the proposed batch model even when a different method was chosen.

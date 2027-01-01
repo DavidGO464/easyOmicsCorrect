@@ -70,6 +70,7 @@ ui <- fluidPage(
         choice_input("scale", c("", "linear", "log2", "log10")),
         check("zeros"),
         uiOutput("mapping"),
+        uiOutput("cov_controls"),
         uiOutput("roles"),
         conditionalPanel("!input.sample_type", check("onlystudy")),
         uiOutput("markers"),
@@ -100,6 +101,7 @@ ui <- fluidPage(
             value = "design",
             h3(caption("requirements")),
             p(caption("preliminary")),
+            textOutput("model_info"),
             table_panel("catalog"),
             h3(caption("missing_title")),
             table_panel("missing"),
@@ -138,6 +140,10 @@ ui <- fluidPage(
             value = "export",
             uiOutput("fitted"),
             p(caption("export_help")),
+            div(class = "kpi", textOutput("coverage_notice")),
+            download("supported_csv"),
+            download("unsupported_csv"),
+            download("coverage_csv"),
             download("master"),
             download("support", "support_button"),
             h3(caption("prepare")),
@@ -208,6 +214,35 @@ server <- function(input, output, session) {
       }),
       selectizeInput("cov", caption("cov"), names(metadata), multiple = TRUE)
     )
+  })
+  # Bind choices to column names, independent of selection order or language.
+  cov_id <- function(k) paste0("cov_", paste(utf8ToInt(enc2utf8(k)), collapse = "_"))
+  output$cov_controls <- renderUI({
+    req(!input$demo, length(input$cov) > 0)
+    tagList(helpText(caption("cov_hint")), lapply(input$cov, function(key) {
+      id <- cov_id(key)
+      old <- isolate(input[[id]])
+      tagList(
+        choice_input(id, c("factor", "numeric", "ordered"), label = key,
+                     selected = if (is.null(old)) "factor" else old),
+        conditionalPanel(sprintf("input.%s == 'ordered'", id),
+          textAreaInput(paste0(id, "_levels"), caption("cov_levels"),
+                        value = isolate(input[[paste0(id, "_levels")]])))
+      )
+    }))
+  })
+  cov_specs <- reactive({
+    keys <- input$cov
+    if (!length(keys)) return(list())
+    types <- vapply(keys, function(k) req(input[[cov_id(k)]]), character(1))
+    names(types) <- keys
+    ordered_keys <- keys[types == "ordered"]
+    lev <- lapply(ordered_keys, function(k) {
+      raw <- req(input[[paste0(cov_id(k), "_levels")]])
+      trimws(strsplit(raw, "\n", fixed = TRUE)[[1]])
+    })
+    names(lev) <- ordered_keys
+    list(types = types, levels = lev)
   })
   role_values <- reactive({
     req(!input$demo, input$sample_type)
@@ -289,6 +324,8 @@ server <- function(input, output, session) {
       common_pool = input$shared,
       subject = column("subject"),
       covariates = input$cov,
+      covariate_types = cov_specs()$types,
+      covariate_levels = cov_specs()$levels,
       feature_metadata = if (!is.null(input$feat)) {
         input$feat$datapath
       } else {
@@ -330,6 +367,17 @@ server <- function(input, output, session) {
       sum(study$m$type == "reserve"),
       length(study$batches)
     )
+  })
+  output$model_info <- renderText({
+    study <- d()
+    if (!length(study$covariates)) return("")
+    info <- getFromNamespace("batch_diagnostics", "easyOmicsCorrect")(study)
+    status <- translate_messages(info$status, language())
+    if (!is.null(info$rank))
+      status <- paste(status, sprintf(txt("cov_rank"), info$rank, info$columns,
+                                     info$residual_df))
+    paste(paste(study$covariates, txt(study$covariate_types), sep = " = ",
+                collapse = ", "), status, sep = " · ")
   })
   output$confounding <- renderText(txt(d()$confounding))
   catalog <- reactive(checked(available_methods(d())))
@@ -528,8 +576,29 @@ server <- function(input, output, session) {
   output$report <- downloadHandler("comparacion.csv", function(p) {
     write.csv(result()$scores, p, row.names = FALSE)
   })
+  coverage_data <- reactive({
+    getFromNamespace("support_summary", "easyOmicsCorrect")(
+      result()$plan$design, fit(), input$id)
+  })
+  biological_rows <- function(rows) {
+    fit()$x[rows, result()$plan$design$m$type == "sample", drop = FALSE]
+  }
+  output$coverage_notice <- renderText({
+    info <- coverage_data()
+    sprintf(txt("coverage_notice"), info$supported, info$total,
+            100 * info$coverage, info$unsupported)
+  })
+  output$coverage_csv <- downloadHandler("correction_summary.csv", function(p) {
+    write.csv(coverage_data(), p, row.names = FALSE)
+  })
+  output$supported_csv <- downloadHandler("biological_supported.csv", function(p) {
+    write.csv(biological_rows(fit()$supported), p)
+  })
+  output$unsupported_csv <- downloadHandler("biological_unsupported.csv", function(p) {
+    write.csv(biological_rows(!fit()$supported), p)
+  })
   output$master <- downloadHandler("biologicas.csv", function(p) {
-    write.csv(fit()$x[, d()$m$type == "sample", drop = FALSE], p)
+    write.csv(biological_rows(TRUE), p)
   })
   output$support <- downloadHandler("soporte.csv", function(p) {
     write.csv(

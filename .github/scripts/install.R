@@ -28,7 +28,7 @@ if (any(ids %in% c("easyLipidomics", "lipidr"))) {
     # Both providers require imputeLCMD before their own installation.
     ids <- c("QRILC", provider)
     if (provider == "easyLipidomics") {
-        pinned[provider] <- "DavidGO464/easyLipidomics@4732ecabbd77313b9720ee7cbaa926a43e4c473e"
+        pinned[provider] <- "DavidGO464/easyLipidomics@85c312d3d09a9cea37c5dd7e70365c215bb48483"
     }
 }
 b <- get_deps(bioc)

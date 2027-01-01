@@ -69,7 +69,9 @@ from_lipidomics <- function(
   dilution = FALSE,
   single_run = FALSE,
   all_biological = FALSE,
-  prior = character()
+  prior = character(),
+  covariate_types = NULL,
+  covariate_levels = NULL
 ) {
   source_data <- lipid_input(object, measure)
   if (is.null(sample_type) != isTRUE(all_biological)) {
@@ -184,6 +186,8 @@ from_lipidomics <- function(
     common_pool = common_pool,
     subject = subject,
     covariates = covariates,
+    covariate_types = covariate_types,
+    covariate_levels = covariate_levels,
     feature_metadata = a,
     negative_controls = negative_controls,
     zeros = zeros,

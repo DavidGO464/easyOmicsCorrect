@@ -97,3 +97,7 @@ Insufficient biological matrix support|Faltan mediciones biológicas para imputa
 Constant target with missing cells|Analito constante con datos faltantes
 Incomplete or invalid imputation|Imputación incompleta o no válida
 No non-control features|Solo hay analitos de control
+requires multiple known batches|Se requieren varios lotes identificados
+full rank|Rango completo
+aliased|Diseño con términos confundidos
+no residual degrees of freedom|Sin grados de libertad residuales

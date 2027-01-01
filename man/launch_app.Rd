@@ -1,7 +1,8 @@
 \name{launch_app}
 \alias{launch_app}
 \title{Launch the local Shiny interface}
-\description{Open the interactive interface to map study tables and explore candidate
+\description{Choose covariate types, enter ordered levels one per line and inspect the model rank. Download the full matrix or separate rows by support.
+Open the interactive interface to map study tables and explore candidate
 workflows. Requires the optional shiny package. English is the default.
 Use the language selector for Spanish. Method IDs and downloaded data
 schemas remain stable. External diagnostics can retain their original text.}

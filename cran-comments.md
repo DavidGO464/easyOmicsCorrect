@@ -1,4 +1,4 @@
-## First submission of easyOmicsCorrect 0.3.3
+## First submission of easyOmicsCorrect 0.3.4
 
 The package compares mass spectrometry preprocessing workflows using held-out
 quality controls. It can abstain when a technical comparison lacks support.
@@ -19,7 +19,23 @@ the corresponding method is marked ineligible. The core comparison, examples
 and vignettes run without either package. A check environment without these
 packages may report a NOTE about unavailable suggested packages.
 
-## Checks
+## Checks for 0.3.4
+
+On Debian 13 with R 4.5.0, R CMD check --no-manual returned Status OK
+with forced suggests disabled. The CRAN index was unreachable and lipidr
+(Enhances) was unavailable. All seven scripts, examples and rebuilt
+vignettes passed. The PDF manual was built separately with R CMD Rd2pdf.
+
+The native results matched 0.3.3 in 14 scenarios and seed combinations
+plus a no-QC case. Two import functions gained optional arguments.
+WaveICA and WaveICA2.0 passed isolated method checks. The assay round
+trip and cross-validation guard passed with easyLipidomics 1.9.2.
+
+The fixed-seed simulation suite passed 25 studies. Both Shiny language
+settings passed server tests. This release adds a seventh regression script
+covering covariate types, wavelet eligibility and exported row subsets.
+
+## Historical checks for 0.3.3
 
 * Win-builder, Windows R-devel r91164, revision aae9cdf, reported 0 errors,
   0 warnings and 1 incoming feasibility NOTE. All six test scripts,

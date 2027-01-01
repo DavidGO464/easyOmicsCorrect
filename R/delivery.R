@@ -26,7 +26,7 @@ export_suite <- function(result, path, id = NULL, reason = NULL) {
   write_audit(result, file)
   saveRDS(list(design = d, args = result$args, id = id), file("inputs.rds"))
   saveRDS(f, file("fit.rds"))
-  utils::write.csv(f$x[, b, drop = FALSE], file("biological.csv"))
+  write_biological(d, f, id, file)
   utils::write.csv(
     f$temporary_mask[, b, drop = FALSE],
     file("temporary-mask.csv")
@@ -94,4 +94,44 @@ launch_app <- function(...) {
     system.file("app", package = "easyOmicsCorrect", mustWork = TRUE),
     ...
   )
+}
+
+support_summary <- function(d, f, id) {
+  n <- nrow(f$x)
+  ok <- f$supported
+  stopifnot(is.logical(ok), length(ok) == n, !anyNA(ok),
+            identical(dimnames(f$x), dimnames(d$x)))
+  data.frame(method = id, scale = d$scale, biological_samples = sum(d$m$type == "sample"),
+             total = n, supported = sum(ok), unsupported = sum(!ok),
+             coverage = sum(ok) / n, stringsAsFactors = FALSE)
+}
+
+write_biological <- function(d, f, id, file) {
+  summary <- support_summary(d, f, id)
+  x <- f$x[, d$m$type == "sample", drop = FALSE]
+  ok <- f$supported
+  utils::write.csv(x, file("biological.csv"))
+  utils::write.csv(x[ok, , drop = FALSE], file("biological_supported.csv"))
+  utils::write.csv(x[!ok, , drop = FALSE], file("biological_unsupported.csv"))
+  utils::write.csv(summary, file("correction_summary.csv"), row.names = FALSE)
+  cov <- covariate_report(d)
+  if (!is.null(cov)) {
+    utils::write.csv(cov, file("covariates.csv"), row.names = FALSE)
+    utils::write.csv(as.data.frame(batch_diagnostics(d)), file("batch_model.csv"),
+                     row.names = FALSE)
+  }
+  note <- sprintf("%s: %d of %d features supported (%.1f%%); %d unchanged unsupported rows.",
+                  id, summary$supported, summary$total, 100 * summary$coverage,
+                  summary$unsupported)
+  writeLines(c(note, paste("Working scale:", d$scale),
+    "biological.csv contains all rows, including original unsupported measurements.",
+    "biological_supported.csv contains only rows supported by this fit.",
+    "biological_unsupported.csv contains the remaining rows. See features.csv for reasons.",
+    "Support does not imply improvement, complete data or removal of standards.",
+    "For raw, supported rows are reference measurements without correction.",
+    "Review missing values, sample factors and annotations before analysis.",
+    "Covariate files, when present, describe the proposed batch model only."),
+    file("README_EXPORT.txt"))
+  if (summary$unsupported > 0)
+    message(note, " Review features.csv before using biological.csv.")
 }

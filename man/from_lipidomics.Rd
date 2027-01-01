@@ -15,11 +15,12 @@ from_lipidomics(object, measure = "Area", sample_type = NULL,
     subject = NULL, covariates = NULL,
     negative_controls = character(),
     zeros = "error", dilution = FALSE, single_run = FALSE,
-    all_biological = FALSE, prior = character())
+    all_biological = FALSE, prior = character(),
+    covariate_types = NULL, covariate_levels = NULL)
 }
 \arguments{
 \item{object}{A summarized LipidomicsExperiment from easyLipidomics
-(tested with 1.9.0) or lipidr (tested with 2.28.0). Use the unchanged source
+(integration target 1.9.2) or lipidr (tested with 2.28.0). Use the unchanged source
 object and load only its original provider in a fresh R session.}
 \item{measure}{Source assay, with verified logged and normalized flags.}
 \item{sample_type, batch, injection_order, global_order, group, pool, subject, covariates}{Names in colData. See \code{\link{import_omics}} for their roles.}
@@ -34,6 +35,15 @@ or one run if the respective column is unavailable.}
 \item{dilution}{Whether sample dilution is plausible.}
 \item{all_biological}{Explicit declaration that every column is biological when
 sample_type is omitted.}
+\item{covariate_types}{Named character vector for selected covariates.
+Use \code{"factor"} for nominal codes, \code{"numeric"} for a linear term,
+or \code{"ordered"} for an ordered factor using R contrasts. Unspecified
+R numeric columns and factors retain their types. Text columns, including
+file inputs, default to factors. Declare continuous file columns explicitly.
+Inspect \code{\link{assess_dataset}} before fitting ComBat or limma.}
+\item{covariate_levels}{Named list of character vectors of allowed levels.
+Provide low to high levels for ordered data unless already defined by a
+factor. Declare the corresponding type explicitly.}
 \item{prior}{Additional prior processing stages as for import_omics.}
 }
 \value{A validated design list containing measurements \code{x}, metadata \code{m},

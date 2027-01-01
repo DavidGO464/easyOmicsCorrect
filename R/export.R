@@ -15,6 +15,7 @@ export_pipeline <- function(result, path, id = NULL, reason = NULL) {
   p <- result$plan
   f <- result$fits[[choice]]
   write_audit(result, file)
+  write_biological(p$design, f, choice, file)
   saveRDS(p, file("plan.rds"))
   saveRDS(f$x, file("corrected.rds"))
   utils::write.csv(f$x, file("corrected.csv"))

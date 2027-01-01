@@ -58,3 +58,21 @@ testServer(server, {
   stopifnot(grepl("normalización adaptativa", diagnostic()))
   cat("Shiny server comparison, PCA and class tables OK\n")
 })
+
+testServer(server, {
+  session$setInputs(demo = TRUE, dilution = TRUE, rule = "overall",
+    maxna = 20, filter = FALSE, methods = "align", norm = "none",
+    adaptive = FALSE, shift = "unknown", imp = "complete", tune = FALSE,
+    id = "align", language = "en")
+  session$setInputs(run = 1L)
+  stopifnot(grepl("supported", output$coverage_notice),
+            nrow(biological_rows(fit()$supported)) == coverage_data()$supported,
+            ncol(biological_rows(TRUE)) == 120L)
+  session$setInputs(language = "es")
+  stopifnot(grepl("con soporte", output$coverage_notice))
+  session$setInputs(cov = c("site", "age", "grade"))
+  do.call(session$setInputs, setNames(list("factor", "numeric", "ordered", "I\nII"),
+    c(cov_id("site"), cov_id("age"), cov_id("grade"), paste0(cov_id("grade"), "_levels"))))
+  stopifnot(identical(cov_specs()$levels$grade, c("I", "II")),
+            identical(cov_specs()$types[["age"]], "numeric"))
+})

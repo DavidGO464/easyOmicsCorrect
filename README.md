@@ -6,7 +6,7 @@ Start with a mass spectrometry abundance matrix and an injection table from a me
 
 [![R-CMD-check](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/DavidGO464/easyOmicsCorrect/actions/workflows/R-CMD-check.yaml)
 
-**R 4.1+** · **Version 0.3.3** · **GPL-3** · **Local R and Shiny workflows**
+**R 4.1+** · **Version 0.3.4** · **GPL-3** · **Local R and Shiny workflows**
 
 [Workflow](#reference-pipeline) · [Quick start](#quick-start) · [Two files](#bring-your-own-data) · [Methods](#methods-and-implementations) · [Missing values](#missing-values) · [Export](#prepare-and-export)
 
@@ -147,6 +147,29 @@ available_methods(study, seed = 31)[, c("method", "eligible", "reason")]
 | `group`, `subject`, `covariates` | Biological design and repeated-measure identifiers. Specifying a subject ID alone does not fit a repeated-measures model. |
 | Scale and history | Specify `linear`, `log2` or `log10`. Set `zeros = "missing"` only for linear non-detections. Record previous operations in `prior` and describe them in `history`. |
 
+### Protect biological covariates
+
+A center coded `01`, `02`, `03` needs two contrasts with an intercept. A continuous age needs one slope. R numeric columns and factors keep their types. File columns arrive as text and default to categories. **When upgrading, declare continuous file columns explicitly.** A warning flags numeric-looking text when its type is unspecified.
+
+```r
+study <- example_study(707, features = 20)
+md <- study$metadata
+i <- seq_len(nrow(md))
+md$center <- rep(c("01", "02", "03"), length.out = nrow(md))
+md$age <- 30 + i %% 37
+md$grade <- ifelse(i %% 5 == 0, "II", "I")
+typed <- import_omics(study$x, md, "id", "linear", sample_type = "type",
+  qc_values = "qc", reserve_values = "reserve", batch = "batch", group = "group",
+  covariates = c("center", "age", "grade"),
+  covariate_types = c(center = "factor", age = "numeric", grade = "ordered"),
+  covariate_levels = list(grade = c("I", "II")))
+audit <- assess_dataset(typed)
+audit$covariates
+audit$batch_model
+```
+
+Ordered factors use R contrasts. Review the levels and rank before fitting ComBat or limma. In Shiny, select a type for each covariate and enter ordinal levels from lowest to highest, one per line.
+
 ## How the package chooses
 
 1. **Check eligibility.** Inspect `available_methods()` before fitting. Review `r$menu` and `r$notes` after fitting for unmet requirements, failures and warnings.
@@ -283,6 +306,10 @@ if (!is.na(r$selected)) {
 
 To document a manual choice, supply a fitted `id` and a nonempty `reason` to `export_suite()`. Keep exported files private. Replay with `source(file.path(out, "replay.R"), chdir = TRUE)`. External TIGER workers can introduce variability, so retain the saved fit.
 
+The master file `biological.csv` keeps unsupported rows unchanged. Use `biological_supported.csv` to restrict analysis to rows supported by the selected fit. Review `biological_unsupported.csv` and the reasons in `features.csv` before excluding features. Both subsets preserve biological sample order. Support indicates technical applicability. Even a supported row can contain missing values, and a raw reference remains uncorrected.
+
+Check `correction_summary.csv` for counts and the coverage fraction. Read `README_EXPORT.txt` for scale and interpretation. With covariates, `covariates.csv` and `batch_model.csv` describe the proposed batch model even when a different method was chosen.
+
 ## Other ways to work
 
 - **Local app.** Install `shiny`, then call `easyOmicsCorrect::launch_app()` in an interactive session. English is the default. Switch to **Español** at any point without uploading the files again. The design tab explains each method and shows why a method might be unavailable. Downloads keep the same column names and method IDs in both languages. Unrecognized third-party diagnostics retain their original text.
@@ -293,7 +320,7 @@ To document a manual choice, supply a fitted `id` and a nonempty `reason` to `ex
 
 [Bioconductor lipidr](https://bioconductor.org/packages/lipidr/) introduced the `LipidomicsExperiment` class. [easyLipidomics](https://github.com/DavidGO464/easyLipidomics) is an independently maintained derivative that also defines it. **Load only the package that created your object in a fresh R session.** Neither provider is required for the two-table workflow. The adapter uses the Bioconductor `SummarizedExperiment` and `S4Vectors` interfaces.
 
-The round trip was tested with easyLipidomics 1.9.0 and lipidr 2.28.0 in separate R sessions. Summarize transitions first. Check the assay's logged and normalized flags and declare any unrecorded processing with `prior`. The adapter reads existing annotations. Name parsing stays with the original provider.
+Integration checks target easyLipidomics 1.9.2 and lipidr 2.28.0 in separate R sessions. Summarize transitions first. Check the assay's logged and normalized flags and declare any unrecorded processing with `prior`. The adapter reads existing annotations. Name parsing stays with the original provider.
 
 ```r
 # experiment is a summarized object with the indicated colData fields.

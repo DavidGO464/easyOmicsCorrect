@@ -1,7 +1,7 @@
 Package: easyOmicsCorrect
 Type: Package
 Title: Compare Quality Control Based Corrections for Mass Spectrometry
-Version: 0.3.3
+Version: 0.3.4
 Authors@R: person("David", "Guardamino Ojeda", role=c("aut", "cre"),
     email="david.guardamino@gmail.com")
 Description: Compare workflows for instrument drift correction, batch

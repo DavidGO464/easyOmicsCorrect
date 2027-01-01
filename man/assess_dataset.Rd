@@ -12,7 +12,9 @@ assess_dataset(design, max_missing = 0.2, rule = "overall",
 \item{max_missing, rule, min_observed}{See \code{\link{assess_missingness}}.
 Apply \code{\link{filter_features}} explicitly to remove features.}
 }
-\value{A list with \code{dim}, injection \code{roles}, \code{confounding}, batch QC
+\value{A list with \code{covariates} (types and levels),
+\code{batch_model} (design status and, when available, rank, columns and
+residual degrees of freedom for biological samples), \code{dim}, injection \code{roles}, \code{confounding}, batch QC
 counts in \code{batches}, \code{shared_pool} and \code{order} flags, a
 \code{missingness} audit and a \code{methods} table.}
 \seealso{
